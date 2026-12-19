@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE Visuals – Reel-Check</title>
+<meta name="claude:search" content="Web-Vorschau einer Handy-App für Immobilien-Reels. Man sieht Beispiel-Reels im Vollbild, beantwortet ein kurzes Quiz als Makler oder Gastgeber, bekommt eine Beispiel-Bewertung des Inserats, Abo-Pakete mit Rechner und einen Demo-Ablauf für einen Gratis-Reel. Dunkles Design mit orange-pinkem Verlauf, Onboarding-Prototyp.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0d0f17;--card:rgba(255,255,255,.07);--muted:rgba(255,255,255,.6);--accent:#ff804d;--grad:linear-gradient(90deg,#ff9433,#f24080)}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#app{position:relative;max-width:430px;height:100%;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden}
+#intro{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);z-index:50;background:#0d0f17;transition:opacity .45s ease}
+#intro.out{opacity:0;pointer-events:none}
+#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#intro button{position:absolute;z-index:2;border:0;border-radius:99px;padding:10px 16px;font:600 14px/1 inherit;color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#introSkip{right:14px;top:calc(14px + env(safe-area-inset-top))}
+#introSound{left:14px;top:calc(14px + env(safe-area-inset-top))}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:22px 22px 26px;overflow-y:auto;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+h1{font-size:30px;line-height:1.15;font-weight:700;text-wrap:balance}
+h2{font-size:22px;font-weight:700}
+p{line-height:1.4}
+.muted{color:var(--muted)}.accent{color:var(--accent)}.small{font-size:13px}.sub{font-size:15px}
+.grow{flex:1 1 auto;min-height:8px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.primary{display:block;width:100%;flex:0 0 auto;padding:17px;border-radius:16px;background:var(--grad);font-weight:600;font-size:17px;text-align:center}
+.primary:disabled{opacity:.35;cursor:default}
+.link{color:var(--accent);text-align:center;padding:6px;width:100%}
+.card{display:block;width:100%;flex:0 0 auto;padding:16px;border-radius:18px;background:var(--card);border:1.5px solid transparent}
+.card.on{border-color:var(--accent)}
+.row{display:flex;align-items:center;gap:14px}.row>.fill{flex:1;min-width:0}
+.title{font-weight:600;font-size:17px}
+.icon{width:34px;flex:0 0 34px;font-size:24px;text-align:center}
+.back{font-size:26px;line-height:1;padding:0 8px 0 0;flex:0 0 auto}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--card);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--grad);border-radius:3px;transition:width .25s}
+.big{font-size:44px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--card)}
+.pill.g{background:var(--grad);padding:3px 8px}
+/* Reels */
+#show{padding:0}
+#show video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#show .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,transparent 22%,transparent 45%,rgba(0,0,0,.92) 88%)}
+#show .taps{position:absolute;inset:0;display:flex}#show .taps button{flex:1}
+#show .over{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:22px 22px 26px;pointer-events:none}
+#show .over .primary{pointer-events:auto;margin-top:6px}
+.segs{display:flex;gap:5px}.segs div{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.segs i{display:block;height:100%;width:0;background:#fff}
+.chip{font-size:12px;font-weight:500;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.4)}
+input[type=url],input[type=text]{width:100%;padding:16px;border-radius:14px;border:0;background:var(--card);color:#fff;font:inherit;outline:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.toggle{display:flex;padding:4px;border-radius:14px;background:var(--card);flex:0 0 auto}
+.toggle button{flex:1;text-align:center;padding:10px 4px;border-radius:10px;font-size:14px;font-weight:600}
+.toggle .on{background:rgba(255,255,255,.16)}
+.ring{position:relative;width:180px;height:180px;margin:6px auto;flex:0 0 auto}
+.ring svg{transform:rotate(-90deg)}.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:58px;line-height:1}
+.center{text-align:center;align-items:center}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--card);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-direction:column;gap:12px}.steps div{display:flex;gap:10px;color:var(--muted)}.steps .done{color:#fff}.steps .done span{color:var(--accent)}
+.preview{position:relative;aspect-ratio:9/16;max-height:46vh;margin:0 auto;border-radius:22px;overflow:hidden;flex:0 1 auto;background:#1a2030}
+.preview video{width:100%;height:100%;object-fit:cover;display:block}
+.preview span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:rgba(255,255,255,.28);transform:rotate(-30deg);pointer-events:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.outline{display:block;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--accent);color:var(--accent);font-weight:600;font-size:15px;cursor:pointer}
+#app.tabs .screen{padding-bottom:104px}
+#tabbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;padding:8px 6px 14px;background:rgba(13,15,23,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08);z-index:5}
+#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
+#tabbar button b{font-size:20px;line-height:24px;font-weight:500}
+#tabbar button.on{color:#fff}#tabbar button.on b{color:var(--accent)}
+#tabbar button.mid b{width:52px;height:52px;line-height:52px;margin-top:-22px;border-radius:50%;background:var(--grad);color:#fff!important;font-size:30px;text-align:center;box-shadow:0 6px 18px rgba(242,64,128,.4)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:0 0 auto}
+.tile{padding:14px;border-radius:18px;background:var(--card);display:flex;flex-direction:column;gap:4px}
+.tile span{font-size:24px}
+.hero{background:linear-gradient(135deg,rgba(255,148,51,.22),rgba(242,64,128,.22));border-color:rgba(255,128,77,.5);display:flex;flex-direction:column;gap:10px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;flex:0 0 auto;margin:0 -22px;padding:0 22px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.thumb{position:relative;flex:0 0 118px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;scroll-snap-align:start;background:#1a2030 center/cover}
+.grid .thumb{flex:none;width:100%}
+.thumb em{position:absolute;left:0;right:0;bottom:0;padding:22px 9px 8px;font-style:normal;font-size:12px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.thumb i{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.5);font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}
+.mini{position:relative;width:64px;height:64px;flex:0 0 64px}.mini svg{transform:rotate(-90deg)}.mini b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+#view{padding:0}#view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#view .x{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.5);text-align:center;font-size:20px}
+#view .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 30px;background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:12px}
+details{border-top:1px solid rgba(255,255,255,.08);padding:12px 0}details:first-of-type{border-top:0}
+summary{font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";float:right;color:var(--accent)}details[open] summary::after{content:"–"}
+details p{margin-top:8px;font-size:15px;color:var(--muted)}
+.soon{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.12);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;flex:0 0 auto}
+.chips button,.tag{padding:9px 14px;border-radius:99px;background:var(--card);font-size:14px;font-weight:600;border:1.5px solid transparent}
+.chips button.on{border-color:var(--accent);color:var(--accent)}
+.tag{display:inline-block;padding:6px 11px;font-size:13px;font-weight:500;margin:0 6px 6px 0}
+.preview.quer{aspect-ratio:16/9;max-height:none;width:100%}
+.step:disabled{opacity:.3}
+.step{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.12);text-align:center;font-size:22px;flex:0 0 40px}
+input[type=number]{width:64px;flex:0 0 64px;padding:8px 4px;border-radius:12px;border:0;background:var(--card);color:#fff;font:inherit;font-size:22px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.bars{display:flex;align-items:flex-end;gap:6px;height:56px}.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--grad);opacity:.85}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="intro"><video id="introV" muted playsinline poster="intro.jpg"></video><button id="introSound" type="button">Ton an</button><button id="introSkip" type="button">Überspringen</button></div>
+<script>
+const REELS=[{f:"reel2",l:"Villa mit Pool"},{f:"reel1",l:"Anwesen mit Bungalow"},{f:"reel3",l:"Chalet in den Bergen"},{f:"reel4",l:"Stadtvilla mit Garten"},{f:"reel5",l:"Reetdachhof"}];
+const PLANS=[{id:"start",name:"Start",detail:"8 Reels im Monat, alle aus 1 Objekt",m:199},{id:"pro",name:"Pro",detail:"16 Reels im Monat, verteilt auf bis zu 2 Objekte",m:349},{id:"buero",name:"Büro",detail:"30 Reels im Monat, verteilt auf bis zu 4 Objekte",m:590}];
+const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
+const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
+gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false};
+let S={...DEFAULT},timers=[];
+const app=document.getElementById("app");
+const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const a=i=>S.ans[i]||0;
+const score=()=>50+a(2)*10;
+const rec=()=>a(0)===0?PLANS[0]:a(0)===3?PLANS[2]:PLANS[1];
+const price=p=>S.yearly?Math.round(p.m*10/12):p.m;
+function findings(){const l=[];if(a(2)===0)l.push(["🎬","Kein Video","Dein Auftritt zeigt nur Fotos. Ein Reel fehlt."]);
+ if(S.aud==="makler")l.push(["🖼️","Titelbild","Ein helleres Außenfoto wäre ein stärkeres Titelbild."],["☀️","Licht","Mehrere Innenfotos sind zu dunkel."],["🔢","Reihenfolge","Wohnbereich und Garten gehören nach vorne."]);
+ else l.push(["🖼️","Startbild","Das erste Bild zeigt die Lage nicht. Ein Außenfoto wirkt stärker."],["☀️","Licht","Mehrere Innenfotos sind zu dunkel."],["📅","Saison","Es fehlen Bilder für Sommer und Winter."]);
+ return l.slice(0,3)}
+function keep(){const y=app.querySelector('.screen').scrollTop;render();app.querySelector('.screen').scrollTop=y}
+function go(step){S.step=step;render()}
+function later(fn,ms){timers.push(setTimeout(fn,ms))}
+function render(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(render.raf);app.innerHTML=VIEWS[S.step]()+tabbar();app.classList.toggle("tabs",!!TABOF[S.step]);(AFTER[S.step]||(()=>{}))();mountAll()}
+const TABS=[["home","⌂","Start"],["examples","▶","Beispiele"],["create","+","Erstellen"],["offer","€","Preise"],["service","?","Service"]];
+const TABOF={home:"home",rating:"home",examples:"examples",source:"create",generating:"create",result:"create",edit:"create",offer:"offer",service:"service"};
+const tabbar=()=>{const cur=TABOF[S.step];return cur?`<nav id="tabbar">${TABS.map(t=>`<button class="${t[0]===cur?"on":""}${t[0]==="create"?" mid":""}" data-tab="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join("")}</nav>`:""};
+const ring=(sc,size,r,w)=>{const c=2*Math.PI*r,m=size/2;return `<svg width="${size}" height="${size}"><defs><linearGradient id="g${size}"><stop offset="0" stop-color="#ff9433"/><stop offset="1" stop-color="#f24080"/></linearGradient></defs><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${w}"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="url(#g${size})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c*sc/100} ${c}"/></svg>`};
+const thumbs=()=>REELS.map((r,i)=>`<button class="thumb" data-view="${i}" style="background-image:url(${r.f}.jpg)" aria-label="${r.l} ansehen"><i>▶</i><em>${r.l}</em></button>`).join("");
+const backBtn=to=>`<button class="back" data-go="${to}" aria-label="Zurück">‹</button>`;
+
+function refCode(){if(!S.ref)S.ref="REV-"+Math.random().toString(36).slice(2,7).toUpperCase();return S.ref}
+function refCard(){const who=S.aud==="makler"?"Makler":"Gastgeber";return `<div class="card" style="border-color:var(--accent)"><div class="row" style="align-items:flex-start"><span class="icon">🎁</span><div class="fill"><p class="title">Empfehlen: 5 Reels gratis</p><p class="sub muted">Empfiehl uns einem anderen ${who}. Sobald er sein erstes Paket kauft, bekommst du 5 Reels geschenkt.</p></div></div>
+ <div class="row" style="margin-top:12px"><div class="fill"><p class="small muted">Dein Code</p><p class="title" style="letter-spacing:1px">${refCode()}</p></div><button class="outline" data-ref>${S.refCopied?"Kopiert ✓":"Code teilen"}</button></div>
+ <p class="small muted" style="margin-top:10px">So geht es: Code weitergeben, der andere gibt ihn beim Kauf ein. Die 5 Reels gelten für jedes neue Paket, das über deinen Code gekauft wird. Beispiel-Ansicht.</p></div>`}
+const VIEWS={
+show:()=>`<section class="screen" id="show">
+ <video id="rv" data-reel="reel1" muted playsinline autoplay loop preload="auto"></video><div class="shade"></div>
+ <div class="taps"><button data-reel="-1" aria-label="Voriger Reel"></button><button data-reel="1" aria-label="Nächster Reel"></button></div>
+ <div class="over"><div class="segs">${REELS.map(()=>"<div><i></i></div>").join("")}</div>
+ <div class="row"><b class="fill sub">RE Visuals</b><span class="chip" id="rl"></span></div><div class="grow"></div>
+ <b class="accent sub">Echte Reels von uns</b><h1 style="font-size:34px">Aus deinen Fotos wird so ein Reel.</h1>
+ <p style="color:rgba(255,255,255,.8)">Ohne Dreh. Ohne Kamerateam.</p>
+ <button class="primary" data-go="impact">Weiter</button></div></section>`,
+impact:()=>`<section class="screen">${backBtn("show")}
+ <h1>Fotos zeigen Räume. Ein Reel zeigt das Gefühl.</h1>
+ <div class="card"><span class="big" data-count="40" data-pre="+">+0 %</span><p class="sub">mehr Kontaktanfragen bekamen Inserate mit Live-Video-Besichtigung als normale Inserate.</p><p class="small muted" style="margin-top:6px">Quelle: ImmoScout24, April 2020</p></div>
+ <div class="card"><span class="big" data-count="60" data-pre="">0 %</span><p class="sub">der Deutschen können sich gut vorstellen, ihr neues Zuhause per Video anzusehen.</p><p class="small muted" style="margin-top:6px">Quelle: Innofact für ImmoScout24, 2020, 1.003 Befragte</p></div>
+ <div class="card row" style="align-items:flex-start"><span class="icon">👥</span><div class="fill"><p class="title">Neue Leute sehen dich</p><p class="sub muted">Instagram zeigt Reels auch Menschen, die dir noch nicht folgen.</p></div></div>
+ <div class="grow"></div><button class="primary" data-go="welcome">Wie gut ist mein Auftritt?</button></section>`,
+welcome:()=>`<section class="screen"><div class="grow"></div><b class="accent sub">RE Visuals</b>
+ <h1 style="font-size:36px">Wie gut ist dein Auftritt online?</h1>
+ <p class="muted">3 kurze Fragen. Du bekommst eine Note, klare Tipps und ein Video gratis.</p><div class="grow"></div>
+ <p class="muted sub">Ich bin</p>
+ <button class="card row" data-aud="makler"><span class="icon">🏢</span><span class="fill"><span class="title">Makler</span><br><span class="sub muted">Inserate und Objekte</span></span><span class="muted">›</span></button>
+ <button class="card row" data-aud="gastgeber"><span class="icon">🏡</span><span class="fill"><span class="title">Gastgeber</span><br><span class="sub muted">Chalet, Ferienhaus, Hof</span></span><span class="muted">›</span></button></section>`,
+quiz:()=>{const qs=QUESTIONS[S.aud],q=qs[S.q];return `<section class="screen">
+ <div class="row"><button class="back" data-qback aria-label="Zurück">‹</button><div class="bar"><i style="width:${(S.q+1)/(qs.length+1)*100}%"></i></div></div>
+ <p class="muted sub">Frage ${S.q+1} von ${qs.length}</p><h1 style="font-size:28px">${q.t}</h1>
+ ${q.o.map((o,i)=>`<button class="card row${S.ans[S.q]===i?" on":""}" data-opt="${i}"><span class="fill title">${o}</span>${S.ans[S.q]===i?'<span class="accent">✓</span>':""}</button>`).join("")}</section>`},
+link:()=>`<section class="screen"><div class="row"><button class="back" data-linkback aria-label="Zurück">‹</button><div class="bar"><i style="width:100%"></i></div></div>
+ <h1 style="font-size:28px">${S.aud==="makler"?"Welches Inserat soll ich bewerten?":"Welche Unterkunft soll ich bewerten?"}</h1>
+ <p class="muted">${S.aud==="makler"?"Füge den Link zu einem aktuellen Inserat ein.":"Füge den Link zu deiner Website ein."}</p>
+ <input type="url" id="link" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link" value="${esc(S.link)}">
+ <div class="grow"></div><button class="primary" id="rate" data-go="analyzing">Jetzt bewerten</button><button class="link" data-skip>Später, erst mal umsehen</button></section>`,
+analyzing:()=>`<section class="screen center"><div class="grow"></div><div class="spin"></div><h2>Ich richte deine App ein</h2>
+ <div class="steps" id="st">${["Fotos ansehen","Reihenfolge und Licht prüfen","Text und Angaben prüfen"].map(n=>`<div><span>○</span>${n}</div>`).join("")}</div><div class="grow"></div></section>`,
+home:()=>`<section class="screen">
+ <div class="row"><div class="fill"><p class="accent sub"><b>RE Visuals</b></p><h1 style="font-size:28px">Dein Überblick</h1></div><span class="pill">${S.aud==="makler"?"Makler":"Gastgeber"}</span></div>
+ ${hasLink()?`<button class="card row" data-go="rating"><span class="mini">${ring(score(),64,27,7)}<b>${score()}</b></span><span class="fill"><span class="title">${S.aud==="makler"?"Dein Inserat":"Deine Unterkunft"}: ${score()} von 100</span><br><span class="sub muted">${findings().length} Tipps ansehen · Beispiel-Auswertung</span></span><span class="muted">›</span></button>`
+ :`<button class="card row" data-go="link"><span class="icon">⭐</span><span class="fill"><span class="title">${S.aud==="makler"?"Inserat":"Auftritt"} bewerten lassen</span><br><span class="sub muted">Link einfügen, Note und Tipps bekommen.</span></span><span class="muted">›</span></button>`}
+ <div class="card hero">${S.made
+  ?`<p class="title">Dein Gratis-Video ist fertig</p><p class="sub">Schau es dir an und hol es dir ohne Wasserzeichen.</p><button class="primary" data-go="result">Ansehen</button>`
+  :`<p class="title">Dein Gratis-Video wartet</p><p class="sub">Hochformat oder Querformat, aus deinen Fotos. Fertig in etwa 20 bis 30 Minuten.</p><button class="primary" data-go="source">Jetzt erstellen</button>`}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><p class="title fill">Dein Wachstum</p><span class="pill">Beispiel-Ansicht</span></div>
+ <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px">
+  <div><b style="font-size:22px">4.280</b><p class="small muted">Aufrufe</p></div>
+  <div><b style="font-size:22px">37</b><p class="small muted">Profil-Besuche</p></div>
+  <div><b style="font-size:22px">5</b><p class="small muted">Anfragen</p></div></div>
+ <div class="bars">${[18,26,22,40,55,48,72].map(x=>`<i style="height:${x}%"></i>`).join("")}</div>
+ <p class="small muted">So sieht es aus, sobald dein erster Reel online ist und Instagram verbunden ist. Die Zahlen hier sind erfunden.</p></div>
+ <p class="title">Das kann die App</p>
+ <div class="grid">
+  <button class="tile" data-go="source"><span>🎬</span><b>Reels erstellen</b><p class="small muted">Aus Fotos, ohne Dreh</p></button>
+  <button class="tile" data-go="rating"><span>⭐</span><b>${S.aud==="makler"?"Inserat-Check":"Auftritt-Check"}</b><p class="small muted">Note und klare Tipps</p></button>
+  <button class="tile" data-go="examples"><span>▶️</span><b>Beispiele</b><p class="small muted">Echte Reels ansehen</p></button>
+  <button class="tile" data-trend><span>🔥</span><b>Trend nachbauen</b><p class="small muted">Reel wie dein Lieblingsvideo</p></button>
+ </div>
+ <div class="row"><p class="title fill">Beispiele</p><button class="accent sub" data-go="examples">Alle ansehen</button></div>
+ <div class="strip">${thumbs()}</div>
+ <button class="card row" data-go="service" style="text-align:left;border-color:var(--accent)"><span class="icon">🎁</span><div class="fill"><p class="title">Empfehlen: 5 Reels gratis</p><p class="sub muted">Für jeden, der über dich ein Paket kauft.</p></div><span class="accent">›</span></button>
+ <div class="card row"><span class="big" style="font-size:34px">19</span><div class="fill"><p class="title">Kunden haben schon gebucht</p><p class="sub muted">Makler und Gastgeber, die schon einen Film von uns haben.</p></div></div></section>`,
+examples:()=>`<section class="screen"><h1 style="font-size:28px">Beispiele</h1><p class="muted">Echte Reels von uns. Alle aus Fotos gemacht, ohne Dreh.</p>
+ <div class="grid">${thumbs()}</div>
+ <button class="primary" data-go="source">So einen Reel für mich erstellen</button></section>`,
+viewer:()=>`<section class="screen" id="view"><video data-reel="${REELS[S.viewer].f}" muted playsinline autoplay loop></video>
+ <button class="x" data-go="examples" aria-label="Schließen">✕</button>
+ <div class="cap"><b style="font-size:20px">${REELS[S.viewer].l}</b><button class="primary" data-go="source">So einen Reel für mich erstellen</button></div></section>`,
+edit:()=>`<section class="screen"><div class="row">${backBtn("result")}<h1 class="fill" style="font-size:28px">Bearbeiten</h1><span class="pill">Demo</span></div>
+ <p class="muted">Ändere, was dir nicht gefällt. Die Kamerafahrten bleiben, nur der Schnitt wird neu gemacht.</p>
+ <p class="title">Reihenfolge</p>
+ ${S.order.map((s,i)=>`<div class="card row" style="padding:10px 14px"><b class="muted" style="width:18px">${i+1}</b><span class="fill title">${SCENES[s]}</span><button class="step" data-move="${i},-1" ${i===0?"disabled":""} aria-label="Nach oben">↑</button><button class="step" data-move="${i},1" ${i===S.order.length-1?"disabled":""} aria-label="Nach unten">↓</button></div>`).join("")}
+ <p class="title">Länge</p>
+ <div class="chips">${["15","30","45"].map(l=>`<button class="${S.len===l?"on":""}" data-len="${l}">${l} Sekunden</button>`).join("")}</div>
+ <p class="title">Text im Video</p>
+ <input type="text" id="vtext" maxlength="60" placeholder="z. B. Neu im Angebot" aria-label="Text im Video" value="${esc(S.text)}">
+ <p class="title">Musik</p>
+ <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
+ <button class="primary" data-go="generating">Neue Version erstellen</button></section>`,
+service:()=>`<section class="screen"><h1 style="font-size:28px">Service</h1>
+ ${refCard()}
+ <p class="title">Zusatz zum Paket</p>
+ ${querCard()}
+ <p class="title">Bald in der App</p>
+ <div class="card row" style="align-items:flex-start"><span class="icon">🪄</span><div class="fill"><p class="title">Foto-Verbesserung<span class="soon">Bald</span></p><p class="sub muted">Hellere, schärfere Fotos für dein Inserat. Deutlich günstiger als ein Video.</p></div></div>
+ <div class="card row" style="align-items:flex-start"><span class="icon">💬</span><div class="fill"><p class="title">Anfragen-Assistent<span class="soon">Bald</span></p><p class="sub muted">Schreibt Antworten auf Anfragen vor. Du gibst jede Antwort frei.</p></div></div>
+ <div class="card row" style="align-items:flex-start"><span class="icon">🔔</span><div class="fill"><p class="title">Eigentümer-Alarm<span class="soon">Bald</span></p><p class="sub muted">Meldet dir sofort, wenn sich ein Eigentümer meldet.</p></div></div>
+ <p class="title">Häufige Fragen</p>
+ <div class="card">
+  <details><summary>Muss jemand zu mir kommen und filmen?</summary><p>Nein. Der Reel entsteht aus deinen Fotos.</p></details>
+  <details><summary>Sehen alle Reels eines Objekts gleich aus?</summary><p>Nein. Die Kamerafahrten entstehen einmal pro Objekt. Jeder Reel bekommt aber einen eigenen Schnitt, eigene Übergänge, Musik und Text.</p></details>
+  <details><summary>Wie lange dauert ein Reel?</summary><p>Etwa 20 bis 30 Minuten. Du bekommst eine Nachricht, wenn er fertig ist.</p></details>
+  <details><summary>Welche Fotos brauche ich?</summary><p>Mindestens 3, am besten 8 bis 15 helle Fotos vom Objekt.</p></details>
+  <details><summary>Kann ich kündigen?</summary><p>Ja, monatlich.</p></details>
+ </div>
+ <button class="link" data-restart>Check neu starten</button></section>`,
+rating:()=>{const sc=score(),c=2*Math.PI*82;return `<section class="screen center"><div class="row" style="align-self:stretch">${backBtn("home")}<span class="fill"></span><span class="pill">Beispiel-Auswertung</span></div>
+ <h2>${S.aud==="makler"?"Dein Inserat":"Deine Unterkunft"}</h2>
+ <div class="ring"><svg width="180" height="180"><defs><linearGradient id="g"><stop offset="0" stop-color="#ff9433"/><stop offset="1" stop-color="#f24080"/></linearGradient></defs>
+ <circle cx="90" cy="90" r="82" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="16"/><circle cx="90" cy="90" r="82" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c*sc/100} ${c}"/></svg>
+ <div><b>${sc}</b><span class="muted sub">von 100</span></div></div>
+ <p class="title" style="align-self:flex-start">Das würde ich verbessern</p>
+ ${findings().map(f=>`<div class="card row" style="align-items:flex-start;text-align:left"><span class="icon">${f[0]}</span><div class="fill"><p class="title">${f[1]}</p><p class="sub muted">${f[2]}</p></div></div>`).join("")}
+ <button class="primary" data-go="source" style="margin-top:6px">Gratis-Video erstellen</button>
+ <button class="link" data-go="offer">Pakete und Preise ansehen</button></section>`},
+offer:()=>{const r=rec(),pp=price(r);let calc;
+ if(S.aud==="makler"){const pr=S.sale*S.comm/100;calc=`${slider("Kaufpreis im Schnitt",euro(S.sale),"sale",200000,1500000,50000)}${slider("Deine Provision",S.comm.toFixed(2).replace(".",",")+" %","comm",1.5,4,.25)}
+ <p class="sub"><b>Ein zusätzlicher Auftrag bringt dir etwa ${euro(pr)}.</b></p><p class="sub muted">Das sind ${Math.floor(pr/pp)} Monate im Paket ${r.name}.</p>`}
+ else{const sv=S.night*S.nights*S.fee/100;calc=`${slider("Preis pro Nacht",euro(S.night),"night",80,600,10)}${slider("Nächte pro Buchung",S.nights,"nights",2,10,1)}${slider("Gebühr deines Portals",S.fee+" %","fee",10,20,1)}
+ <p class="sub"><b>Jede Direktbuchung spart dir etwa ${euro(sv)} Gebühr.</b></p><p class="sub muted">Ab ${Math.ceil(pp/sv)} Direktbuchungen im Monat ist das Paket ${r.name} bezahlt.</p>`}
+ return `<section class="screen"><h1 style="font-size:28px">Dein Paket</h1>
+ <div class="toggle"><button class="${S.mode==="abo"?"on":""}" data-mode="abo">Abo</button><button class="${S.mode==="einmal"?"on":""}" data-mode="einmal">Einmalig</button></div>
+ ${S.mode==="abo"?` <div class="toggle"><button class="${S.yearly?"":"on"}" data-year="0">Monatlich</button><button class="${S.yearly?"on":""}" data-year="1">Jährlich · 2 Monate gratis</button></div>
+ ${PLANS.map(p=>`<div class="card row${p.id===r.id?" on":""}"><div class="fill"><p class="title">${p.name} ${p.id===r.id?'<span class="pill g">Passt zu dir</span>':""}</p><p class="sub muted">${p.detail}</p></div><div style="text-align:right"><b style="font-size:20px">${euro(price(p))}</b><br><span class="small muted">pro Monat</span></div></div>`).join("")}`:`<div class="card" style="display:flex;flex-direction:column;gap:12px">
+ <p class="title">Wie viele Reels brauchst du?</p>
+ <div class="row"><button class="step" data-once="-1" aria-label="Weniger">–</button><input type="number" id="once" inputmode="numeric" min="${ONCE_MIN}" max="${ONCE_MAX}" value="${onceN()}" aria-label="Anzahl Reels"><button class="step" data-once="1" aria-label="Mehr">+</button>
+ <div class="fill" style="text-align:right"><b style="font-size:24px" id="oncesum">${euro(onceN()*ONCE)}</b><br><span class="small muted">einmalig · ${ONCE} € pro Reel</span></div></div>
+ <p class="small muted" id="oncehint">${onceHint()}</p></div>
+ <div class="card row"><span class="icon">📦</span><div class="fill"><p class="title">Einmal-Paket pro Objekt</p><p class="sub muted">1 Querformat-Film und 3 Reels.</p></div><div style="text-align:right"><b style="font-size:20px">390 €</b><br><span class="small muted">einmalig</span></div></div>`}
+ <div class="card row" style="align-items:flex-start"><span class="icon">🎥</span><div class="fill"><p class="title">So entstehen deine Reels</p><p class="sub muted">Pro Objekt erzeugen wir die Kamerafahrten einmal. Daraus schneiden wir alle Reels: jedes Mal mit neuer Reihenfolge, neuen Übergängen, neuer Musik und aktuellen Trends.</p></div></div>
+ ${querCard()}
+ <p class="title">Wo du es einsetzt</p>
+ <div class="card"><p class="sub muted" style="margin-bottom:8px">Hochformat-Reels</p><span class="tag">Instagram</span><span class="tag">TikTok</span><span class="tag">YouTube Shorts</span><span class="tag">WhatsApp-Status</span>
+ <p class="sub muted" style="margin:8px 0">Querformat-Film</p><span class="tag">Website</span><span class="tag">Exposé</span><span class="tag">${S.aud==="makler"?"Inserat im Portal":"Buchungsseite"}</span><span class="tag">YouTube</span></div>
+ <p class="small muted">Preise netto. Abo monatlich kündbar. Einmalig heißt: kein Abo, keine Kündigung nötig.</p>
+ <div class="card" style="display:flex;flex-direction:column;gap:12px"><p class="title">Rechne mit deinen Zahlen</p>${calc}</div>
+ <button class="primary" data-go="source">Gratis-Video erstellen</button></section>`},
+source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="font-size:28px">Dein Gratis-Video</h1><p class="muted">Welche Fotos soll ich nehmen?</p>
+ <button class="card row${S.listing?" on":""}" ${hasLink()?'data-src="1"':'data-go="link"'}><span class="icon">🔗</span><span class="fill"><span class="title">${S.aud==="makler"?"Fotos aus dem Inserat":"Fotos von der Website"}</span><br><span class="sub muted">${hasLink()?"Ich wähle die besten aus.":"Dafür brauche ich erst deinen Link."}</span></span><span class="accent">${S.listing?"◉":"○"}</span></button>
+ <button class="card row${S.listing?"":" on"}" data-src="0"><span class="icon">🖼️</span><span class="fill"><span class="title">Eigene Fotos hochladen</span><br><span class="sub muted">Mindestens 3, am besten 8 bis 15.</span></span><span class="accent">${S.listing?"○":"◉"}</span></button>
+ ${S.listing?"":`<label class="outline">${S.photos?S.photos+" Fotos ausgewählt":"Fotos auswählen"}<input type="file" id="pick" accept="image/*" multiple hidden></label>`}
+ ${S.adv?` <p class="muted" style="margin-top:4px">Welches Format?</p>
+ <div class="toggle"><button class="${S.format==="hoch"?"on":""}" data-format="hoch">Hochformat · Reel</button><button class="${S.format==="quer"?"on":""}" data-format="quer">Querformat · Film</button></div>
+ <p class="small muted">${S.format==="hoch"?"Für Instagram, TikTok und WhatsApp-Status.":"Kurze Vorschau für Website, Exposé und Inserat."}</p>
+ <p class="muted" style="margin-top:4px">Welcher Stil?</p>
+ <button class="card row${S.style==="own"?" on":""}" data-style="own"><span class="icon">✨</span><span class="fill"><span class="title">Unser Stil</span><br><span class="sub muted">Ruhig und hochwertig.</span></span><span class="accent">${S.style==="own"?"◉":"○"}</span></button>
+ <button class="card row${S.style==="copy"?" on":""}" data-style="copy"><span class="icon">🔥</span><span class="fill"><span class="title">Wie mein Lieblingsvideo</span><br><span class="sub muted">Gleicher Schnitt, gleiche Übergänge, gleicher Trend.</span></span><span class="accent">${S.style==="copy"?"◉":"○"}</span></button>
+ ${S.style==="copy"?`<input type="url" id="stylelink" placeholder="Link von Instagram oder TikTok" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Lieblingsvideo" value="${esc(S.styleLink)}"><p class="small muted">Demo: Wir übernehmen Schnitt und Tempo. Bilder und Musik des Videos kopieren wir nicht.</p>`:""}
+ <p class="muted" style="margin-top:4px">Welche Musik?</p>
+ <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"],["eigen","Eigener Song"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
+ ${S.music==="ohne"?'<p class="small muted">Gut für Trends: Den Sound fügst du dann direkt in Instagram hinzu.</p>':""}
+ ${S.music==="eigen"?`<input type="url" id="songlink" placeholder="Link zum Song" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Song" value="${esc(S.songLink)}"><p class="small muted">Wichtig: Für Werbung brauchst du die Rechte am Song. Bekannte Hits darfst du meist nicht nutzen.</p>`:""}`:`<button class="card row" data-adv><span class="icon">⚙️</span><span class="fill"><span class="title">${S.format==="hoch"?"Hochformat":"Querformat"} · ${S.style==="copy"?"wie Lieblingsvideo":"unser Stil"} · ${({ruhig:"ruhige Musik",modern:"moderne Musik",elegant:"elegante Musik",ohne:"ohne Musik",eigen:"eigener Song"})[S.music]}</span><br><span class="sub muted">Passt meistens. Tippen zum Ändern.</span></span><span class="muted">›</span></button>`}
+ <button class="check" data-rights><span class="${S.rights?"accent":"muted"}">${S.rights?"☑":"☐"}</span><span>Ich darf diese Fotos für Werbung nutzen.</span></button>
+ <div class="grow"></div><p class="small muted">Dauert etwa 20 bis 30 Minuten. Du bekommst eine Nachricht, wenn das Video fertig ist.</p>
+ <button class="primary" id="gen" data-go="generating" ${ready?"":"disabled"}>Jetzt generieren</button></section>`},
+generating:()=>`<section class="screen"><div class="grow"></div><h1 style="font-size:28px">${S.format==="quer"?"Dein Film entsteht":"Dein Reel entsteht"}</h1><div class="bar" style="flex:0 0 6px"><i id="gp" style="width:0;transition:none"></i></div>
+ <div class="steps" id="st">${["Beste Fotos auswählen","Räume erkennen","Kamerafahrten erzeugen",S.style==="copy"?"Schnitt wie dein Lieblingsvideo":(S.music==="ohne"?"Schnitt":"Schnitt und Musik")].map(n=>`<div><span>○</span>${n}</div>`).join("")}</div>
+ <p class="small muted">Demo-Ablauf: Die echte Erzeugung dauert etwa 20 bis 30 Minuten.</p><div class="grow"></div></section>`,
+result:()=>`<section class="screen center"><h2>${S.format==="quer"?"Deine Film-Vorschau ist fertig":"Dein Reel ist fertig"}</h2>
+ <div class="preview${S.format==="quer"?" quer":""}"><video data-reel="${S.aud==="makler"?"reel2":"reel3"}" muted playsinline autoplay loop></video><span>VORSCHAU</span></div>
+ <p class="small muted">Demo: Das ist ein Beispiel, nicht aus deinen Fotos.</p>
+ <button class="primary" data-go="offer">Ohne Wasserzeichen: Paket wählen</button><button class="link" data-go="edit">Video bearbeiten</button></section>`
+};
+function slider(title,val,key,min,max,step){return `<div><div class="row sub"><span class="fill muted">${title}</span><b>${val}</b></div><input type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}" aria-label="${title}"></div>`}
+
+const hasLink=()=>linkOk(S.link||'');
+const linkOk=t=>{t=t.trim();return t.includes('.')&&t.length>5&&!t.includes(' ')};
+const srcReady=()=>S.rights&&(S.listing||S.photos>=3)&&(S.style==='own'||linkOk(S.styleLink))&&(S.music!=='eigen'||linkOk(S.songLink));
+const QUER_H=24;
+function querEnd(){let d=S.querEnd;try{d=d||+localStorage.getItem("rev_quer_end")}catch(e){}if(!d)d=Date.now()+QUER_H*3600e3;S.querEnd=d;try{localStorage.setItem("rev_quer_end",d)}catch(e){}return d}
+function querLeft(){const ms=querEnd()-Date.now();if(ms<=0)return"";const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return Math.floor(m/60)+" Std "+String(m%60).padStart(2,"0")+" Min "+String(s).padStart(2,"0")+" Sek"}
+function querCard(){const left=querLeft(),head='<div class="row"><span class="icon">🎞️</span><div class="fill"><p class="title">Querformat-Film</p><p class="sub muted">Pro Objekt, für Website und Exposé.</p></div>';
+ if(S.querBought)return `<div class="card">${head}<b>490 €</b></div><p class="small muted" style="margin-top:8px">Dein Einführungspreis ist eingelöst (Demo). Jeder weitere Film kostet 490 €.</p></div>`;
+ if(!left)return `<div class="card">${head}<b>490 €</b></div></div>`;
+ return `<div class="card hero">${head}<div style="text-align:right"><b style="font-size:20px">290 €</b><br><s class="small muted">490 €</s></div></div>
+ <p class="sub"><b>Einführungspreis für deinen ersten Film.</b> Endet in <b class="accent" id="cd">${left}</b></p>
+ <button class="primary" data-quer>Für 290 € sichern (Demo)</button></div>`}
+function tickQuer(){const el=document.getElementById("cd");if(!el)return;const l=querLeft();if(!l)return render();el.textContent=l;later(tickQuer,1000)}
+const SCENES=['Außenansicht','Wohnbereich','Küche','Garten und Terrasse'];
+const ONCE=39,ONCE_MIN=3,ONCE_MAX=30;
+const onceN=()=>Math.min(ONCE_MAX,Math.max(ONCE_MIN,Math.round(+S.once)||ONCE_MIN));
+const onceHint=()=>{const n=onceN(),t=n*ONCE;return t>=PLANS[0].m?`Tipp: Im Abo Start bekommst du 8 Reels im Monat für ${euro(PLANS[0].m)}.`:"Mindestens 3 Reels, alle aus einem Objekt."};
+// Videos: als Ganzes laden (blob), damit sie auch auf dem iPhone abspielen
+const BLOBS={};
+function mount(v,force){const f=v.dataset.reel,src=BLOBS[f]||f+".mp4";v.muted=true;v.defaultMuted=true;v.playsInline=true;v.poster=f+".jpg";
+ if(force||v.dataset.src!==src){v.dataset.src=src;v.src=src;v.load()}
+ const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+function mountAll(){document.querySelectorAll("video[data-reel]").forEach(v=>mount(v))}
+(async()=>{for(const r of REELS){try{const res=await fetch(r.f+".mp4");if(!res.ok)continue;const b=await res.blob();BLOBS[r.f]=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));
+ document.querySelectorAll('video[data-reel="'+r.f+'"]').forEach(v=>{if(v.readyState<3||v.paused)mount(v)})}catch(e){}}})();
+// Intro: Werbevideo beim Öffnen, danach die App
+(()=>{const box=document.getElementById("intro"),v=document.getElementById("introV"),snd=document.getElementById("introSound");let done=false;
+ const end=()=>{if(done)return;done=true;v.pause();box.classList.add("out");setTimeout(()=>box.remove(),500)};
+ const play=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};
+ v.muted=true;v.defaultMuted=true;v.playsInline=true;v.addEventListener("ended",end);
+ document.getElementById("introSkip").addEventListener("click",end);
+ snd.addEventListener("click",()=>{v.muted=!v.muted;snd.textContent=v.muted?"Ton an":"Ton aus";play()});
+ v.addEventListener("click",()=>{if(v.paused)play()});
+ fetch("intro.mp4").then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(done)return;v.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));v.load();play()}).catch(()=>{if(done)return;v.src="intro.mp4";v.addEventListener("error",end);play()});
+})();
+let reel=0;
+const AFTER={
+show(){const v=document.getElementById("rv"),segs=[...document.querySelectorAll(".segs i")],DUR=7000;let t0=performance.now();
+ const load=()=>{v.dataset.reel=REELS[reel].f;mount(v,true);document.getElementById("rl").textContent=REELS[reel].l;t0=performance.now()};
+ AFTER.show.move=d=>{reel=(reel+d+REELS.length)%REELS.length;load()};load();
+ const tick=now=>{const p=(now-t0)/DUR;segs.forEach((s,i)=>s.style.width=(i<reel?100:i===reel?Math.min(p,1)*100:0)+"%");if(p>=1)AFTER.show.move(1);render.raf=requestAnimationFrame(tick)};render.raf=requestAnimationFrame(tick)},
+impact(){document.querySelectorAll("[data-count]").forEach(el=>{const t=+el.dataset.count;for(let i=1;i<=20;i++)later(()=>el.textContent=el.dataset.pre+Math.round(t*i/20)+" %",i*40)})},
+link(){const i=document.getElementById("link"),b=document.getElementById("rate");const ok=()=>{const t=i.value.trim();b.disabled=!(t.includes(".")&&t.length>5&&!t.includes(" "))};i.addEventListener("input",()=>{S.link=i.value;ok()});ok()},
+source(){for(const [id,k] of [['stylelink','styleLink'],['songlink','songLink']]){const i=document.getElementById(id);if(i)i.addEventListener('input',()=>{S[k]=i.value;document.getElementById('gen').disabled=!srcReady()})}},
+edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{S.text=i.value})},
+offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
+service(){later(tickQuer,1000)},
+analyzing(){const d=[...document.querySelectorAll("#st div")];d.forEach((el,i)=>later(()=>{el.className="done";el.firstChild.textContent="✓"},(i+1)*1000));later(()=>{S.seen=true;S.listing=true;go("home")},3400)},
+generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;go("result")},7200)}
+};
+app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target;if(v.paused)mount(v);else v.pause();return}
+ const t=e.target.closest("button,[data-go]");if(!t||t.disabled)return;const d=t.dataset;
+ if(d.go==="rating"&&!hasLink())return go("link");
+ if(d.go)return go(d.go);
+ if(d.tab)return go(d.tab==="create"?(S.made?"result":"source"):d.tab);
+ if(d.view!==undefined){S.viewer=+d.view;return go("viewer")}
+ if(d.reel)return AFTER.show.move(+d.reel);
+ if(d.aud){S.aud=d.aud;S.q=0;S.ans={};return go("quiz")}
+ if(d.opt!==undefined){S.ans[S.q]=+d.opt;if(S.q+1<QUESTIONS[S.aud].length){S.q++;return render()}return go("link")}
+ if("linkback" in d)return go(Object.keys(S.ans).length>=QUESTIONS[S.aud].length&&S.seen?"home":"quiz");
+ if("qback" in d){if(S.q>0){S.q--;return render()}return go("welcome")}
+ if(d.year!==undefined){S.yearly=d.year==="1";return render()}
+ if(d.src!==undefined){S.listing=d.src==="1";return keep()}
+ if("quer" in d){S.querBought=true;return render()}
+ if("skip" in d){S.link="";S.listing=false;S.seen=true;return go("home")}
+ if(d.mode){S.mode=d.mode;return keep()}
+ if(d.once){S.once=Math.min(ONCE_MAX,Math.max(ONCE_MIN,onceN()+ +d.once));return keep()}
+ if(d.move){const [i,dir]=d.move.split(",").map(Number),o=S.order;[o[i],o[i+dir]]=[o[i+dir],o[i]];return keep()}
+ if(d.len){S.len=d.len;return keep()}
+ if(d.format){S.format=d.format;return keep()}
+ if(d.music){S.music=d.music;return keep()}
+ if(d.style){S.style=d.style;return keep()}
+ if("adv" in d){S.adv=true;return keep()}
+ if("trend" in d){S.adv=true;S.style="copy";return go(S.made?"result":"source")}
+ if("ref" in d){const t="Mein Code für RE Visuals: "+refCode();try{navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}S.refCopied=true;return keep()}
+ if("rights" in d){S.rights=!S.rights;return keep()}
+ if("restart" in d){const aud=S.aud;S={...DEFAULT,aud,step:"welcome",ans:{},querEnd:S.querEnd,querBought:S.querBought};return render()}
+});
+app.addEventListener("input",e=>{const k=e.target.dataset.key;if(k){S[k]=+e.target.value;const sc=app.querySelector(".screen"),y=sc.scrollTop;render();app.querySelector(".screen").scrollTop=y;const n=app.querySelector(`[data-key="${k}"]`);n&&n.focus()}});
+app.addEventListener("change",e=>{if(e.target.id==="pick"){S.photos=e.target.files.length;render()}});
+function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
