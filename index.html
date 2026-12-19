@@ -15,7 +15,8 @@ html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,Blink
 #intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #intro button{position:absolute;z-index:2;border:0;border-radius:99px;padding:10px 16px;font:600 14px/1 inherit;color:#fff;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #introSkip{right:14px;top:calc(14px + env(safe-area-inset-top))}
-#introSound{left:14px;top:calc(14px + env(safe-area-inset-top))}
+#introStart{left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 26px;font-size:17px;color:#111;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#introStart[hidden]{display:none}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;padding:22px 22px 26px;overflow-y:auto;animation:fade .3s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 h1{font-size:30px;line-height:1.15;font-weight:700;text-wrap:balance}
@@ -102,7 +103,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 </head>
 <body>
 <div id="app"></div>
-<div id="intro"><video id="introV" muted playsinline poster="intro.jpg"></video><button id="introSound" type="button">Ton an</button><button id="introSkip" type="button">Überspringen</button></div>
+<div id="intro"><video id="introV" playsinline poster="intro.jpg"></video><button id="introStart" type="button" hidden>▶ Video starten</button><button id="introSkip" type="button">Überspringen</button></div>
 <script>
 const REELS=[{f:"reel2",l:"Villa mit Pool"},{f:"reel1",l:"Anwesen mit Bungalow"},{f:"reel3",l:"Chalet in den Bergen"},{f:"reel4",l:"Stadtvilla mit Garten"},{f:"reel5",l:"Reetdachhof"}];
 const PLANS=[{id:"start",name:"Start",detail:"8 Reels im Monat, alle aus 1 Objekt",m:199},{id:"pro",name:"Pro",detail:"16 Reels im Monat, verteilt auf bis zu 2 Objekte",m:349},{id:"buero",name:"Büro",detail:"30 Reels im Monat, verteilt auf bis zu 4 Objekte",m:590}];
@@ -312,14 +313,13 @@ function mount(v,force){const f=v.dataset.reel,src=BLOBS[f]||f+".mp4";v.muted=tr
 function mountAll(){document.querySelectorAll("video[data-reel]").forEach(v=>mount(v))}
 (async()=>{for(const r of REELS){try{const res=await fetch(r.f+".mp4");if(!res.ok)continue;const b=await res.blob();BLOBS[r.f]=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));
  document.querySelectorAll('video[data-reel="'+r.f+'"]').forEach(v=>{if(v.readyState<3||v.paused)mount(v)})}catch(e){}}})();
-// Intro: Werbevideo beim Öffnen, danach die App
-(()=>{const box=document.getElementById("intro"),v=document.getElementById("introV"),snd=document.getElementById("introSound");let done=false;
+// Intro: Werbevideo beim Öffnen mit Ton, danach die App
+(()=>{const box=document.getElementById("intro"),v=document.getElementById("introV"),go=document.getElementById("introStart");let done=false;
  const end=()=>{if(done)return;done=true;v.pause();box.classList.add("out");setTimeout(()=>box.remove(),500)};
- const play=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};
- v.muted=true;v.defaultMuted=true;v.playsInline=true;v.addEventListener("ended",end);
+ const play=()=>{const p=v.play();if(p&&p.then)p.then(()=>{go.hidden=true}).catch(()=>{if(!done)go.hidden=false})};
+ v.muted=false;v.playsInline=true;v.addEventListener("ended",end);v.addEventListener("playing",()=>{go.hidden=true});
  document.getElementById("introSkip").addEventListener("click",end);
- snd.addEventListener("click",()=>{v.muted=!v.muted;snd.textContent=v.muted?"Ton an":"Ton aus";play()});
- v.addEventListener("click",()=>{if(v.paused)play()});
+ go.addEventListener("click",play);v.addEventListener("click",()=>{if(v.paused)play()});
  fetch("intro.mp4").then(r=>r.ok?r.blob():Promise.reject()).then(b=>{if(done)return;v.src=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));v.load();play()}).catch(()=>{if(done)return;v.src="intro.mp4";v.addEventListener("error",end);play()});
 })();
 let reel=0;
