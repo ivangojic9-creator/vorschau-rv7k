@@ -331,7 +331,7 @@ function querCard(){const left=querLeft(),head='<div class="row"><span class="ic
  <p class="sub"><b>Einführungspreis für deinen ersten Film.</b> Endet in <b class="accent" id="cd">${left}</b></p>
  <button class="primary" data-quer>Für 290 € sichern (Demo)</button></div>`}
 function tickQuer(){const el=document.getElementById("cd");if(!el)return;const l=querLeft();if(!l)return render();el.textContent=l;later(tickQuer,1000)}
-const VIDEOGRAF=800,OBJS={start:1,pro:2,buero:4,startq:1,proq:2,bueroq:4};
+const VIDEOGRAF=2000,OBJS={start:1,pro:2,buero:4,startq:1,proq:2,bueroq:4};
 const connected=()=>S.conn.ig||S.conn.tt||S.conn.yt;
 function dash(){if(!connected())return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><p class="title">Dein Wachstum</p><p class="sub muted">Verbinde Instagram oder TikTok. Dann siehst du hier Aufrufe, Anfragen, was du sparst und was es dir bringt.</p><button class="primary" data-go="connect">Konten verbinden</button></div>`;
  const pl=ALLPLANS.find(x=>x.id===S.plan)||rec(),n=OBJS[pl.id],saved=n*VIDEOGRAF-pl.m,stat=(v,l,d)=>`<div><b style="font-size:22px">${v}</b><p class="small muted">${l}</p>${d?`<p class="small accent">${d}</p>`:""}</div>`;
