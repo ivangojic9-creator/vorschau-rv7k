@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="robots" content="noindex,nofollow">
+<head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RE Visuals – Reel-Check</title>
@@ -127,7 +128,7 @@ function keep(){const y=app.querySelector('.screen').scrollTop;render();app.quer
 function go(step){S.step=step;render()}
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
 function render(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(render.raf);app.innerHTML=VIEWS[S.step]()+tabbar();app.classList.toggle("tabs",!!TABOF[S.step]);(AFTER[S.step]||(()=>{}))();mountAll()}
-const TABS=[["home","⌂","Start"],["examples","▶","Beispiele"],["create","+","Erstellen"],["offer","€","Preise"],["service","?","Service"]];
+const TABS=[["home","⌂","Start"],["examples","▶","Reels"],["create","+","Erstellen"],["service","✦","Extras"],["offer","€","Preise"]];
 const TABOF={home:"home",rating:"home",examples:"examples",source:"create",generating:"create",result:"create",edit:"create",offer:"offer",service:"service"};
 const tabbar=()=>{const cur=TABOF[S.step];return cur?`<nav id="tabbar">${TABS.map(t=>`<button class="${t[0]===cur?"on":""}${t[0]==="create"?" mid":""}" data-tab="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join("")}</nav>`:""};
 const ring=(sc,size,r,w)=>{const c=2*Math.PI*r,m=size/2;return `<svg width="${size}" height="${size}"><defs><linearGradient id="g${size}"><stop offset="0" stop-color="#ff9433"/><stop offset="1" stop-color="#f24080"/></linearGradient></defs><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${w}"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="url(#g${size})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c*sc/100} ${c}"/></svg>`};
@@ -154,8 +155,9 @@ impact:()=>`<section class="screen">${backBtn("show")}
  <div class="card row" style="align-items:flex-start"><span class="icon">👥</span><div class="fill"><p class="title">Neue Leute sehen dich</p><p class="sub muted">Instagram zeigt Reels auch Menschen, die dir noch nicht folgen.</p></div></div>
  <div class="grow"></div><button class="primary" data-go="welcome">Wie gut ist mein Auftritt?</button></section>`,
 welcome:()=>`<section class="screen"><div class="grow"></div><b class="accent sub">RE Visuals</b>
- <h1 style="font-size:36px">Wie gut ist dein Auftritt online?</h1>
- <p class="muted">3 kurze Fragen. Du bekommst eine Note, klare Tipps und ein Video gratis.</p><div class="grow"></div>
+ <h1 style="font-size:36px">Hol dir dein erstes Reel gratis.</h1>
+ <p class="muted">3 kurze Fragen. Dann entsteht dein Reel aus deinen Fotos, ohne Dreh.</p>
+ <p class="sub"><b class="accent">19 Kunden</b> haben schon bei uns gebucht.</p><div class="grow"></div>
  <p class="muted sub">Ich bin</p>
  <button class="card row" data-aud="makler"><span class="icon">🏢</span><span class="fill"><span class="title">Makler</span><br><span class="sub muted">Inserate und Objekte</span></span><span class="muted">›</span></button>
  <button class="card row" data-aud="gastgeber"><span class="icon">🏡</span><span class="fill"><span class="title">Gastgeber</span><br><span class="sub muted">Chalet, Ferienhaus, Hof</span></span><span class="muted">›</span></button></section>`,
@@ -163,11 +165,14 @@ quiz:()=>{const qs=QUESTIONS[S.aud],q=qs[S.q];return `<section class="screen">
  <div class="row"><button class="back" data-qback aria-label="Zurück">‹</button><div class="bar"><i style="width:${(S.q+1)/(qs.length+1)*100}%"></i></div></div>
  <p class="muted sub">Frage ${S.q+1} von ${qs.length}</p><h1 style="font-size:28px">${q.t}</h1>
  ${q.o.map((o,i)=>`<button class="card row${S.ans[S.q]===i?" on":""}" data-opt="${i}"><span class="fill title">${o}</span>${S.ans[S.q]===i?'<span class="accent">✓</span>':""}</button>`).join("")}</section>`},
+teaser:()=>`<section class="screen" id="view"><video data-reel="${S.aud==="makler"?"reel2":"reel3"}" muted playsinline autoplay loop></video>
+ <button class="x" data-go="quiz" aria-label="Zurück">‹</button>
+ <div class="cap"><b style="font-size:22px">So sieht ein Reel von uns aus.</b><span class="sub">Aus Fotos gemacht, ohne Dreh. Deins entsteht aus deinen Fotos.</span><button class="primary" data-go="link">Mein Gratis-Reel erstellen</button></div></section>`,
 link:()=>`<section class="screen"><div class="row"><button class="back" data-linkback aria-label="Zurück">‹</button><div class="bar"><i style="width:100%"></i></div></div>
- <h1 style="font-size:28px">${S.aud==="makler"?"Welches Inserat soll ich bewerten?":"Welche Unterkunft soll ich bewerten?"}</h1>
- <p class="muted">${S.aud==="makler"?"Füge den Link zu einem aktuellen Inserat ein.":"Füge den Link zu deiner Website ein."}</p>
+ <h1 style="font-size:28px">${S.aud==="makler"?"Aus welchem Inserat soll dein Reel entstehen?":"Von welcher Unterkunft soll dein Reel entstehen?"}</h1>
+ <p class="muted">${S.aud==="makler"?"Füge den Link zum Inserat ein.":"Füge den Link zu deiner Website ein."} Ich hole die Fotos und bewerte den Auftritt gleich mit.</p>
  <input type="url" id="link" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link" value="${esc(S.link)}">
- <div class="grow"></div><button class="primary" id="rate" data-go="analyzing">Jetzt bewerten</button><button class="link" data-skip>Später, erst mal umsehen</button></section>`,
+ <div class="grow"></div><button class="primary" id="rate" data-go="analyzing">Weiter</button><button class="link" data-skip>Später, erst mal umsehen</button></section>`,
 analyzing:()=>`<section class="screen center"><div class="grow"></div><div class="spin"></div><h2>Ich richte deine App ein</h2>
  <div class="steps" id="st">${["Fotos ansehen","Reihenfolge und Licht prüfen","Text und Angaben prüfen"].map(n=>`<div><span>○</span>${n}</div>`).join("")}</div><div class="grow"></div></section>`,
 home:()=>`<section class="screen">
@@ -177,25 +182,18 @@ home:()=>`<section class="screen">
  <div class="card hero">${S.made
   ?`<p class="title">Dein Gratis-Video ist fertig</p><p class="sub">Schau es dir an und hol es dir ohne Wasserzeichen.</p><button class="primary" data-go="result">Ansehen</button>`
   :`<p class="title">Dein Gratis-Video wartet</p><p class="sub">Hochformat oder Querformat, aus deinen Fotos. Fertig in etwa 20 bis 30 Minuten.</p><button class="primary" data-go="source">Jetzt erstellen</button>`}</div>
+ ${S.made?'<button class="outline" data-go="source">Neuer Reel</button>':'<button class="outline" data-go="examples">Beispiele ansehen</button>'}</section>`,
+examples:()=>`<section class="screen"><h1 style="font-size:28px">Reels</h1>
+ <p class="title">Meine Reels</p>
+ ${S.made?`<button class="card row" data-go="result"><span class="icon">🎬</span><span class="fill"><span class="title">Dein Gratis-Video</span><br><span class="sub muted">Ansehen, bearbeiten, Paket wählen.</span></span><span class="muted">›</span></button>
  <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="row"><p class="title fill">Dein Wachstum</p><span class="pill">Beispiel-Ansicht</span></div>
  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:8px">
   <div><b style="font-size:22px">4.280</b><p class="small muted">Aufrufe</p></div>
   <div><b style="font-size:22px">37</b><p class="small muted">Profil-Besuche</p></div>
   <div><b style="font-size:22px">5</b><p class="small muted">Anfragen</p></div></div>
  <div class="bars">${[18,26,22,40,55,48,72].map(x=>`<i style="height:${x}%"></i>`).join("")}</div>
- <p class="small muted">So sieht es aus, sobald dein erster Reel online ist und Instagram verbunden ist. Die Zahlen hier sind erfunden.</p></div>
- <p class="title">Das kann die App</p>
- <div class="grid">
-  <button class="tile" data-go="source"><span>🎬</span><b>Reels erstellen</b><p class="small muted">Aus Fotos, ohne Dreh</p></button>
-  <button class="tile" data-go="rating"><span>⭐</span><b>${S.aud==="makler"?"Inserat-Check":"Auftritt-Check"}</b><p class="small muted">Note und klare Tipps</p></button>
-  <button class="tile" data-go="examples"><span>▶️</span><b>Beispiele</b><p class="small muted">Echte Reels ansehen</p></button>
-  <button class="tile" data-trend><span>🔥</span><b>Trend nachbauen</b><p class="small muted">Reel wie dein Lieblingsvideo</p></button>
- </div>
- <div class="row"><p class="title fill">Beispiele</p><button class="accent sub" data-go="examples">Alle ansehen</button></div>
- <div class="strip">${thumbs()}</div>
- <button class="card row" data-go="service" style="text-align:left;border-color:var(--accent)"><span class="icon">🎁</span><div class="fill"><p class="title">Empfehlen: 5 Reels gratis</p><p class="sub muted">Für jeden, der über dich ein Paket kauft.</p></div><span class="accent">›</span></button>
- <div class="card row"><span class="big" style="font-size:34px">19</span><div class="fill"><p class="title">Kunden haben schon gebucht</p><p class="sub muted">Makler und Gastgeber, die schon einen Film von uns haben.</p></div></div></section>`,
-examples:()=>`<section class="screen"><h1 style="font-size:28px">Beispiele</h1><p class="muted">Echte Reels von uns. Alle aus Fotos gemacht, ohne Dreh.</p>
+ <p class="small muted">So sieht es aus, sobald dein erster Reel online ist und Instagram verbunden ist. Die Zahlen hier sind erfunden.</p></div>`:`<div class="card"><p class="title">Noch kein Reel</p><p class="sub muted">Dein erstes ist gratis und entsteht aus deinen Fotos.</p></div>`}
+ <p class="title">Beispiele</p><p class="sub muted">Echte Reels von uns. Alle aus Fotos gemacht, ohne Dreh.</p>
  <div class="grid">${thumbs()}</div>
  <button class="primary" data-go="source">So einen Reel für mich erstellen</button></section>`,
 viewer:()=>`<section class="screen" id="view"><video data-reel="${REELS[S.viewer].f}" muted playsinline autoplay loop></video>
@@ -212,10 +210,11 @@ edit:()=>`<section class="screen"><div class="row">${backBtn("result")}<h1 class
  <p class="title">Musik</p>
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  <button class="primary" data-go="generating">Neue Version erstellen</button></section>`,
-service:()=>`<section class="screen"><h1 style="font-size:28px">Service</h1>
+service:()=>`<section class="screen"><h1 style="font-size:28px">Extras</h1>
  ${refCard()}
  <p class="title">Zusatz zum Paket</p>
  ${querCard()}
+ <button class="card row" data-trend style="text-align:left"><span class="icon">🔥</span><span class="fill"><span class="title">Trend nachbauen</span><br><span class="sub muted">Ein Reel im Stil deines Lieblingsvideos.</span></span><span class="muted">›</span></button>
  <p class="title">Bald in der App</p>
  <div class="card row" style="align-items:flex-start"><span class="icon">🪄</span><div class="fill"><p class="title">Foto-Verbesserung<span class="soon">Bald</span></p><p class="sub muted">Hellere, schärfere Fotos für dein Inserat. Deutlich günstiger als ein Video.</p></div></div>
  <div class="card row" style="align-items:flex-start"><span class="icon">💬</span><div class="fill"><p class="title">Anfragen-Assistent<span class="soon">Bald</span></p><p class="sub muted">Schreibt Antworten auf Anfragen vor. Du gibst jede Antwort frei.</p></div></div>
@@ -345,8 +344,8 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if(d.view!==undefined){S.viewer=+d.view;return go("viewer")}
  if(d.reel)return AFTER.show.move(+d.reel);
  if(d.aud){S.aud=d.aud;S.q=0;S.ans={};return go("quiz")}
- if(d.opt!==undefined){S.ans[S.q]=+d.opt;if(S.q+1<QUESTIONS[S.aud].length){S.q++;return render()}return go("link")}
- if("linkback" in d)return go(Object.keys(S.ans).length>=QUESTIONS[S.aud].length&&S.seen?"home":"quiz");
+ if(d.opt!==undefined){S.ans[S.q]=+d.opt;if(S.q+1<QUESTIONS[S.aud].length){S.q++;return render()}return go("teaser")}
+ if("linkback" in d)return go(S.seen?"home":"teaser");
  if("qback" in d){if(S.q>0){S.q--;return render()}return go("welcome")}
  if(d.year!==undefined){S.yearly=d.year==="1";return render()}
  if(d.src!==undefined){S.listing=d.src==="1";return keep()}
@@ -367,7 +366,7 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
 });
 app.addEventListener("input",e=>{const k=e.target.dataset.key;if(k){S[k]=+e.target.value;const sc=app.querySelector(".screen"),y=sc.scrollTop;render();app.querySelector(".screen").scrollTop=y;const n=app.querySelector(`[data-key="${k}"]`);n&&n.focus()}});
 app.addEventListener("change",e=>{if(e.target.id==="pick"){S.photos=e.target.files.length;render()}});
-function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
+function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(!VIEWS[S.step])S.step="welcome";if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
