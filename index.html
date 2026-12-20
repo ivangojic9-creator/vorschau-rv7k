@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RE Visuals – Reel-Check</title>
@@ -107,11 +106,12 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <div id="intro"><video id="introV" playsinline poster="intro.jpg"></video><button id="introStart" type="button" hidden>▶ Video starten</button><button id="introSkip" type="button">Überspringen</button></div>
 <script>
 const REELS=[{f:"reel2",l:"Villa mit Pool"},{f:"reel1",l:"Anwesen mit Bungalow"},{f:"reel3",l:"Chalet in den Bergen"},{f:"reel4",l:"Stadtvilla mit Garten"},{f:"reel5",l:"Reetdachhof"}];
-const PLANS=[{id:"start",name:"Start",detail:"8 Reels im Monat, alle aus 1 Objekt",m:199},{id:"pro",name:"Pro",detail:"16 Reels im Monat, verteilt auf bis zu 2 Objekte",m:349},{id:"buero",name:"Büro",detail:"30 Reels im Monat, verteilt auf bis zu 4 Objekte",m:590}];
+const PLANS=[{id:"start",name:"Start",detail:"8 Reels im Monat, alle aus 1 Objekt",m:199,c:0},{id:"pro",name:"Pro",detail:"16 Reels im Monat, verteilt auf bis zu 2 Objekte",m:349,c:5},{id:"buero",name:"Büro",detail:"30 Reels im Monat, verteilt auf bis zu 4 Objekte",m:590,c:15}
+];const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"}];
 const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
 const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
 gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
-const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service"};
 let S={...DEFAULT},timers=[];
 const app=document.getElementById("app");
 const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
@@ -129,7 +129,7 @@ function go(step){S.step=step;render()}
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
 function render(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(render.raf);app.innerHTML=VIEWS[S.step]()+tabbar();app.classList.toggle("tabs",!!TABOF[S.step]);(AFTER[S.step]||(()=>{}))();mountAll()}
 const TABS=[["home","⌂","Start"],["examples","▶","Reels"],["create","+","Erstellen"],["service","✦","Extras"],["offer","€","Preise"]];
-const TABOF={home:"home",rating:"home",examples:"examples",source:"create",generating:"create",result:"create",edit:"create",offer:"offer",service:"service"};
+const TABOF={home:"home",rating:"home",examples:"examples",source:"create",generating:"create",result:"create",edit:"create",offer:"offer",service:"service",credits:"service"};
 const tabbar=()=>{const cur=TABOF[S.step];return cur?`<nav id="tabbar">${TABS.map(t=>`<button class="${t[0]===cur?"on":""}${t[0]==="create"?" mid":""}" data-tab="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join("")}</nav>`:""};
 const ring=(sc,size,r,w)=>{const c=2*Math.PI*r,m=size/2;return `<svg width="${size}" height="${size}"><defs><linearGradient id="g${size}"><stop offset="0" stop-color="#ff9433"/><stop offset="1" stop-color="#f24080"/></linearGradient></defs><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${w}"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="url(#g${size})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c*sc/100} ${c}"/></svg>`};
 const thumbs=()=>REELS.map((r,i)=>`<button class="thumb" data-view="${i}" style="background-image:url(${r.f}.jpg)" aria-label="${r.l} ansehen"><i>▶</i><em>${r.l}</em></button>`).join("");
@@ -211,6 +211,7 @@ edit:()=>`<section class="screen"><div class="row">${backBtn("result")}<h1 class
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  <button class="primary" data-go="generating">Neue Version erstellen</button></section>`,
 service:()=>`<section class="screen"><h1 style="font-size:28px">Extras</h1>
+ <button class="card row" data-go="credits"><span class="icon">🎥</span><span class="fill"><span class="title">Credits: ${S.credits}</span><br><span class="sub muted">1 Credit = 1 neue Kamerafahrt. Pakete ab 6 €.</span></span><span class="muted">›</span></button>
  ${refCard()}
  <p class="title">Zusatz zum Paket</p>
  ${querCard()}
@@ -225,7 +226,8 @@ service:()=>`<section class="screen"><h1 style="font-size:28px">Extras</h1>
   <details><summary>Sehen alle Reels eines Objekts gleich aus?</summary><p>Nein. Die Kamerafahrten entstehen einmal pro Objekt. Jeder Reel bekommt aber einen eigenen Schnitt, eigene Übergänge, Musik und Text.</p></details>
   <details><summary>Wie lange dauert ein Reel?</summary><p>Etwa 20 bis 30 Minuten. Du bekommst eine Nachricht, wenn er fertig ist.</p></details>
   <details><summary>Welche Fotos brauche ich?</summary><p>Mindestens 3, am besten 8 bis 15 helle Fotos vom Objekt.</p></details>
-  <details><summary>Kann ich kündigen?</summary><p>Ja, monatlich.</p></details>
+  <details><summary>Was, wenn eine Kamerafahrt nicht gut wird?</summary><p>Ist eine Fahrt misslungen, machen wir sie pro Reel 2× gratis neu. Möchtest du darüber hinaus eine andere Fahrt, kostet das 1 Credit.</p></details>
+  <details><summary>Kann ich kündigen?</summary><p>Ja, monatlich. Das Abo kündigst du in den iPhone-Einstellungen unter Abos.</p></details>
  </div>
  <button class="link" data-restart>Check neu starten</button></section>`,
 rating:()=>{const sc=score(),c=2*Math.PI*82;return `<section class="screen center"><div class="row" style="align-self:stretch">${backBtn("home")}<span class="fill"></span><span class="pill">Beispiel-Auswertung</span></div>
@@ -245,7 +247,8 @@ offer:()=>{const r=rec(),pp=price(r);let calc;
  return `<section class="screen"><h1 style="font-size:28px">Dein Paket</h1>
  <div class="toggle"><button class="${S.mode==="abo"?"on":""}" data-mode="abo">Abo</button><button class="${S.mode==="einmal"?"on":""}" data-mode="einmal">Einmalig</button></div>
  ${S.mode==="abo"?` <div class="toggle"><button class="${S.yearly?"":"on"}" data-year="0">Monatlich</button><button class="${S.yearly?"on":""}" data-year="1">Jährlich · 2 Monate gratis</button></div>
- ${PLANS.map(p=>`<div class="card row${p.id===r.id?" on":""}"><div class="fill"><p class="title">${p.name} ${p.id===r.id?'<span class="pill g">Passt zu dir</span>':""}</p><p class="sub muted">${p.detail}</p></div><div style="text-align:right"><b style="font-size:20px">${euro(price(p))}</b><br><span class="small muted">pro Monat</span></div></div>`).join("")}`:`<div class="card" style="display:flex;flex-direction:column;gap:12px">
+ ${PLANS.map(p=>`<div class="card row${p.id===r.id?" on":""}"><div class="fill"><p class="title">${p.name} ${p.id===r.id?'<span class="pill g">Passt zu dir</span>':""}</p><p class="sub muted">${p.detail}${p.c?` · <b class="accent">${p.c} Credits</b> im Monat`:""}</p>${S.plan===p.id?'<p class="small accent" style="margin-top:6px">✓ Dein Abo (Demo)</p>':`<button class="outline" data-plan="${p.id}" style="margin-top:8px;padding:8px 14px;width:auto">${p.name} wählen</button>`}</div><div style="text-align:right"><b style="font-size:20px">${euro(price(p))}</b><br><span class="small muted">pro Monat</span></div></div>`).join("")}
+ <button class="card row" data-go="credits"><span class="icon">🎥</span><span class="fill"><span class="title">Credits für Extra-Fahrten</span><br><span class="sub muted">1 Credit = 1 neue Kamerafahrt · ab 4 € pro Fahrt</span></span><span class="muted">›</span></button>`:`<div class="card" style="display:flex;flex-direction:column;gap:12px">
  <p class="title">Wie viele Reels brauchst du?</p>
  <div class="row"><button class="step" data-once="-1" aria-label="Weniger">–</button><input type="number" id="once" inputmode="numeric" min="${ONCE_MIN}" max="${ONCE_MAX}" value="${onceN()}" aria-label="Anzahl Reels"><button class="step" data-once="1" aria-label="Mehr">+</button>
  <div class="fill" style="text-align:right"><b style="font-size:24px" id="oncesum">${euro(onceN()*ONCE)}</b><br><span class="small muted">einmalig · ${ONCE} € pro Reel</span></div></div>
@@ -277,13 +280,29 @@ source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="fo
  <button class="check" data-rights><span class="${S.rights?"accent":"muted"}">${S.rights?"☑":"☐"}</span><span>Ich darf diese Fotos für Werbung nutzen.</span></button>
  <div class="grow"></div><p class="small muted">Dauert etwa 20 bis 30 Minuten. Du bekommst eine Nachricht, wenn das Video fertig ist.</p>
  <button class="primary" id="gen" data-go="generating" ${ready?"":"disabled"}>Jetzt generieren</button></section>`},
-generating:()=>`<section class="screen"><div class="grow"></div><h1 style="font-size:28px">${S.format==="quer"?"Dein Film entsteht":"Dein Reel entsteht"}</h1><div class="bar" style="flex:0 0 6px"><i id="gp" style="width:0;transition:none"></i></div>
- <div class="steps" id="st">${["Beste Fotos auswählen","Räume erkennen","Kamerafahrten erzeugen",S.style==="copy"?"Schnitt wie dein Lieblingsvideo":(S.music==="ohne"?"Schnitt":"Schnitt und Musik")].map(n=>`<div><span>○</span>${n}</div>`).join("")}</div>
+generating:()=>`<section class="screen"><div class="grow"></div><h1 style="font-size:28px">${S.regen?"Neue Fahrt: "+SCENES[S.rScene]:S.format==="quer"?"Dein Film entsteht":"Dein Reel entsteht"}</h1><div class="bar" style="flex:0 0 6px"><i id="gp" style="width:0;transition:none"></i></div>
+ <div class="steps" id="st">${(S.regen?["Foto ansehen","Neue Kamerafahrt erzeugen","Qualität prüfen","Schnitt anpassen"]:["Beste Fotos auswählen","Räume erkennen","Kamerafahrten erzeugen",S.style==="copy"?"Schnitt wie dein Lieblingsvideo":(S.music==="ohne"?"Schnitt":"Schnitt und Musik")]).map(n=>`<div><span>○</span>${n}</div>`).join("")}</div>
  <p class="small muted">Demo-Ablauf: Die echte Erzeugung dauert etwa 20 bis 30 Minuten.</p><div class="grow"></div></section>`,
 result:()=>`<section class="screen center"><h2>${S.format==="quer"?"Deine Film-Vorschau ist fertig":"Dein Reel ist fertig"}</h2>
  <div class="preview${S.format==="quer"?" quer":""}"><video data-reel="${S.aud==="makler"?"reel2":"reel3"}" muted playsinline autoplay loop></video><span>VORSCHAU</span></div>
  <p class="small muted">Demo: Das ist ein Beispiel, nicht aus deinen Fotos.</p>
- <button class="primary" data-go="offer">Ohne Wasserzeichen: Paket wählen</button><button class="link" data-go="edit">Video bearbeiten</button></section>`
+ ${regenCard()}
+ <button class="primary" data-go="offer">${S.plan?"Ohne Wasserzeichen herunterladen":"Ohne Wasserzeichen: Paket wählen"}</button><button class="link" data-go="edit">Video bearbeiten</button></section>`,
+credits:()=>`<section class="screen"><div class="row">${backBtn(S.credBack)}<h1 class="fill" style="font-size:28px">Credits</h1><span class="pill">${S.credits} übrig</span></div>
+ <p class="muted">1 Credit = 1 neue Kamerafahrt, z. B. eine andere Richtung oder ein anderer Blick auf einen Raum.</p>
+ <div class="card row" style="align-items:flex-start"><span class="icon">🛟</span><div class="fill"><p class="title">Misslungen? Gratis.</p><p class="sub muted">Ist eine Fahrt verzerrt oder unruhig, machen wir sie pro Reel 2× ohne Credit neu.</p></div></div>
+ <p class="title">Credits kaufen</p>
+ ${PACKS.map((p,i)=>`<button class="card row" data-pack="${i}"><span class="icon">🎟️</span><span class="fill"><span class="title">${p.n} ${p.n>1?"Credits":"Credit"} ${p.tag?`<span class="pill g">${p.tag}</span>`:""}</span><br><span class="sub muted">${(p.p/p.n).toFixed(2).replace(".",",")} € pro Fahrt</span></span><b style="font-size:20px">${euro(p.p)}</b></button>`).join("")}
+ <div class="card row" style="align-items:flex-start"><span class="icon">⭐</span><div class="fill"><p class="title">Im Abo dabei</p><p class="sub muted">Pro: 5 Credits im Monat. Büro: 15 Credits im Monat.</p></div></div>
+ <p class="small muted">Credit-Preise inkl. MwSt. Bezahlt wird über Apple. Demo: Es wird nichts abgebucht.</p></section>`,
+pay:()=>{const p=S.pay;return `<section class="screen"><div class="row">${backBtn(p.back)}<h1 class="fill" style="font-size:28px">Bezahlen</h1><span class="pill">Demo</span></div>
+ <div class="card"><p class="title">${p.label}</p><p class="sub muted">${p.sub}</p><div class="row" style="margin-top:14px"><span class="fill muted">${p.abo?"Preis":"Gesamt"}</span><b style="font-size:24px">${p.price}</b></div></div>
+ <div class="card row" style="align-items:flex-start"><span class="icon">🔒</span><div class="fill"><p class="title">Sicher über Apple</p><p class="sub muted">Bezahlt wird mit deinem Apple-Konto. ${p.abo?"Kündigen kannst du jederzeit in den iPhone-Einstellungen unter Abos.":"Einmalig, kein Abo."}</p></div></div>
+ <div class="grow"></div><button class="primary" data-buy style="background:#fff;color:#000">Mit Apple Pay bezahlen</button><p class="small muted" style="text-align:center">Demo: Es wird nichts abgebucht.</p></section>`},
+paying:()=>`<section class="screen center"><div class="grow"></div><div class="spin"></div><h2>Zahlung läuft</h2><div class="grow"></div></section>`,
+paid:()=>`<section class="screen center"><div class="grow"></div><div style="font-size:64px">✓</div><h1 style="font-size:28px">Gekauft</h1>
+ <p class="muted">${S.pay.kind==="plan"?`Dein Abo ${S.pay.label.replace("Abo ","")} ist aktiv.${S.credits?` Du hast jetzt ${S.credits} Credits.`:""}`:`Du hast jetzt ${S.credits} Credits.`}</p><p class="small muted">Demo: Es wurde nichts abgebucht.</p>
+ <div class="grow"></div><button class="primary" data-go="${S.pay.done}">Weiter</button></section>`
 };
 function slider(title,val,key,min,max,step){return `<div><div class="row sub"><span class="fill muted">${title}</span><b>${val}</b></div><input type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}" aria-label="${title}"></div>`}
 
@@ -300,6 +319,12 @@ function querCard(){const left=querLeft(),head='<div class="row"><span class="ic
  <p class="sub"><b>Einführungspreis für deinen ersten Film.</b> Endet in <b class="accent" id="cd">${left}</b></p>
  <button class="primary" data-quer>Für 290 € sichern (Demo)</button></div>`}
 function tickQuer(){const el=document.getElementById("cd");if(!el)return;const l=querLeft();if(!l)return render();el.textContent=l;later(tickQuer,1000)}
+function regenCard(){const free=S.rWhy==="fehler"&&S.freeLeft>0,lbl=free?"Gratis neu erzeugen":S.credits>0?"Für 1 Credit neu erzeugen":"Credits holen";
+ const hint=S.rWhy==="fehler"?(S.freeLeft>0?`Verzerrt oder unruhig? Wir machen sie gratis neu. Noch ${S.freeLeft} von 2 bei diesem Reel.`:"Die 2 Gratis-Versuche bei diesem Reel sind aufgebraucht. Jede weitere Fahrt kostet 1 Credit."):`Andere Richtung oder anderer Blick: 1 Credit = 1 neue Fahrt. Du hast ${S.credits} Credits.`;
+ return `<div class="card" style="display:flex;flex-direction:column;gap:10px;text-align:left;align-self:stretch"><p class="title">Eine Kamerafahrt gefällt dir nicht?</p>
+ <div class="chips">${SCENES.map((s,i)=>`<button class="${S.rScene===i?"on":""}" data-rscene="${i}">${s}</button>`).join("")}</div>
+ <div class="toggle"><button class="${S.rWhy==="fehler"?"on":""}" data-rwhy="fehler">Ist misslungen</button><button class="${S.rWhy==="anders"?"on":""}" data-rwhy="anders">Will eine andere</button></div>
+ <p class="small muted">${hint}</p><button class="outline" data-regen>${lbl}</button></div>`}
 const SCENES=['Außenansicht','Wohnbereich','Küche','Garten und Terrasse'];
 const ONCE=39,ONCE_MIN=3,ONCE_MAX=30;
 const onceN=()=>Math.min(ONCE_MAX,Math.max(ONCE_MIN,Math.round(+S.once)||ONCE_MIN));
@@ -334,12 +359,21 @@ edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{
 offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
 service(){later(tickQuer,1000)},
 analyzing(){const d=[...document.querySelectorAll("#st div")];d.forEach((el,i)=>later(()=>{el.className="done";el.firstChild.textContent="✓"},(i+1)*1000));later(()=>{S.seen=true;S.listing=true;go("home")},3400)},
-generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;go("result")},7200)}
+generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;S.regen=false;go("result")},7200)},
+paying(){later(()=>{const p=S.pay;if(p.kind==="plan"){S.plan=p.id;S.credits+=PLANS.find(x=>x.id===p.id).c}else S.credits+=p.n;go("paid")},1400)}
 };
 app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target;if(v.paused)mount(v);else v.pause();return}
  const t=e.target.closest("button,[data-go]");if(!t||t.disabled)return;const d=t.dataset;
  if(d.go==="rating"&&!hasLink())return go("link");
+ if(d.go==="credits")S.credBack=TABOF[S.step]?S.step:"service";
+ if(t.id==="gen")S.freeLeft=2;
  if(d.go)return go(d.go);
+ if(d.rscene!==undefined){S.rScene=+d.rscene;return keep()}
+ if(d.rwhy){S.rWhy=d.rwhy;return keep()}
+ if("regen" in d){if(S.rWhy==="fehler"&&S.freeLeft>0)S.freeLeft--;else if(S.credits>0)S.credits--;else{S.credBack="result";return go("credits")}S.regen=true;return go("generating")}
+ if(d.plan){const p=PLANS.find(x=>x.id===d.plan);S.pay={kind:"plan",id:p.id,label:"Abo "+p.name,sub:p.detail+(p.c?` · ${p.c} Credits im Monat`:"")+(S.yearly?" · jährlich bezahlt":" · monatlich"),price:S.yearly?euro(p.m*10)+" im Jahr":euro(p.m)+" im Monat",abo:true,back:"offer",done:S.made?"result":"home"};return go("pay")}
+ if(d.pack!==undefined){const p=PACKS[+d.pack];S.pay={kind:"pack",n:p.n,label:p.n+(p.n>1?" Credits":" Credit"),sub:"1 Credit = 1 neue Kamerafahrt",price:euro(p.p),abo:false,back:"credits",done:S.credBack};return go("pay")}
+ if("buy" in d)return go("paying");
  if(d.tab)return go(d.tab==="create"?(S.made?"result":"source"):d.tab);
  if(d.view!==undefined){S.viewer=+d.view;return go("viewer")}
  if(d.reel)return AFTER.show.move(+d.reel);
@@ -366,7 +400,7 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
 });
 app.addEventListener("input",e=>{const k=e.target.dataset.key;if(k){S[k]=+e.target.value;const sc=app.querySelector(".screen"),y=sc.scrollTop;render();app.querySelector(".screen").scrollTop=y;const n=app.querySelector(`[data-key="${k}"]`);n&&n.focus()}});
 app.addEventListener("change",e=>{if(e.target.id==="pick"){S.photos=e.target.files.length;render()}});
-function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(!VIEWS[S.step])S.step="welcome";if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
+function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(!VIEWS[S.step])S.step="welcome";if(["pay","paying","paid"].includes(S.step)&&!S.pay)S.step="offer";if(S.step==="paying")S.step="pay";S.regen=false;if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
