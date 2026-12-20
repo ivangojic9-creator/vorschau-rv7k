@@ -107,18 +107,24 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <script>
 const REELS=[{f:"reel2",l:"Villa mit Pool"},{f:"reel1",l:"Anwesen mit Bungalow"},{f:"reel3",l:"Chalet in den Bergen"},{f:"reel4",l:"Stadtvilla mit Garten"},{f:"reel5",l:"Reetdachhof"}];
 const PLANS=[{id:"start",name:"Start",detail:"8 Reels im Monat, alle aus 1 Objekt",m:199,c:0},{id:"pro",name:"Pro",detail:"16 Reels im Monat, verteilt auf bis zu 2 Objekte",m:349,c:5},{id:"buero",name:"Büro",detail:"30 Reels im Monat, verteilt auf bis zu 4 Objekte",m:590,c:15}
-];const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"}];
+];const QPLANS=[{id:"startq",name:"Start + Querformat",detail:"8 Reels + 1 Querformat-Film im Monat, 1 Objekt",m:349,c:0},{id:"proq",name:"Pro + Querformat",detail:"16 Reels + 2 Querformat-Filme im Monat, bis zu 2 Objekte",m:549,c:5},{id:"bueroq",name:"Büro + Querformat",detail:"30 Reels + 4 Querformat-Filme im Monat, bis zu 4 Objekte",m:890,c:15}];
+const ALLPLANS=[...PLANS,...QPLANS];
+const autoFam=()=>a(0)>=1?"quer":"reel",fam=()=>S.fam||autoFam(),curPlans=()=>fam()==="quer"?QPLANS:PLANS;
+function famIntro(){const q=QUESTIONS[S.aud][0].o[a(0)],u=S.aud==="makler"?"Objekte im Jahr":"Einheiten";
+ return autoFam()==="quer"?`<p class="sub">Du hast <b>${q} ${u}</b>. Darum empfehlen wir <b class="accent">Reels + Querformat</b>: Jedes Objekt bekommt Reels und einen Film für Website und ${S.aud==="makler"?"Portal":"Buchungsseite"}.</p>`
+ :`<p class="sub">Du hast <b>${q} ${u}</b>${S.aud==="makler"?", die meist länger online sind":""}. Darum empfehlen wir das <b class="accent">Reel-Abo</b>. Den Querformat-Film holst du dir bei Bedarf dazu.</p>`}
+const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"}];
 const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
 const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
 gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
-const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service"};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service"};
 let S={...DEFAULT},timers=[];
 const app=document.getElementById("app");
 const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const a=i=>S.ans[i]||0;
 const score=()=>50+a(2)*10;
-const rec=()=>a(0)===0?PLANS[0]:a(0)===3?PLANS[2]:PLANS[1];
+const rec=()=>{const L=curPlans();return a(0)===0?L[0]:a(0)===3?L[2]:L[1]};
 const price=p=>S.yearly?Math.round(p.m*10/12):p.m;
 function findings(){const l=[];if(a(2)===0)l.push(["🎬","Kein Video","Dein Auftritt zeigt nur Fotos. Ein Reel fehlt."]);
  if(S.aud==="makler")l.push(["🖼️","Titelbild","Ein helleres Außenfoto wäre ein stärkeres Titelbild."],["☀️","Licht","Mehrere Innenfotos sind zu dunkel."],["🔢","Reihenfolge","Wohnbereich und Garten gehören nach vorne."]);
@@ -250,11 +256,11 @@ offer:()=>{const r=rec(),pp=price(r);let calc;
  return `<section class="screen"><h1 style="font-size:28px">Dein Paket</h1>
  <div class="toggle"><button class="${S.mode==="abo"?"on":""}" data-mode="abo">Abo</button><button class="${S.mode==="einmal"?"on":""}" data-mode="einmal">Einmalig</button></div>
  ${S.mode==="abo"?` <div class="toggle"><button class="${S.yearly?"":"on"}" data-year="0">Monatlich</button><button class="${S.yearly?"on":""}" data-year="1">Jährlich · 2 Monate gratis</button></div>
- ${PLANS.map(p=>`<div class="card row${p.id===r.id?" on":""}"><div class="fill"><p class="title">${p.name} ${p.id===r.id?'<span class="pill g">Passt zu dir</span>':""}</p><p class="sub muted">${p.detail}${p.c?` · <b class="accent">${p.c} Credits</b> im Monat`:""}</p>${S.plan===p.id?'<p class="small accent" style="margin-top:6px">✓ Dein Abo (Demo)</p>':`<button class="outline" data-plan="${p.id}" style="margin-top:8px;padding:8px 14px;width:auto">${p.name} wählen</button>`}</div><div style="text-align:right"><b style="font-size:20px">${euro(price(p))}</b><br><span class="small muted">pro Monat${S.yearly?"<br>jährlich bezahlt":""}</span></div></div>`).join("")}
+ ${famIntro()}
+ <div class="toggle"><button class="${fam()==="reel"?"on":""}" data-fam="reel">Nur Reels${autoFam()==="reel"?" ★":""}</button><button class="${fam()==="quer"?"on":""}" data-fam="quer">Reels + Querformat${autoFam()==="quer"?" ★":""}</button></div>
+ ${curPlans().map(p=>`<div class="card row${p.id===r.id?" on":""}"><div class="fill"><p class="title">${p.name} ${p.id===r.id?'<span class="pill g">Passt zu dir</span>':""}</p><p class="sub muted">${p.detail}${p.c?` · <b class="accent">${p.c} Credits</b> im Monat`:""}</p>${S.plan===p.id?'<p class="small accent" style="margin-top:6px">✓ Dein Abo (Demo)</p>':`<button class="outline" data-plan="${p.id}" style="margin-top:8px;padding:8px 14px;width:auto">Wählen</button>`}</div><div style="text-align:right"><b style="font-size:20px">${euro(price(p))}</b><br><span class="small muted">pro Monat${S.yearly?"<br>jährlich bezahlt":""}</span></div></div>`).join("")}
  <button class="card row" data-go="credits"><span class="icon">🎥</span><span class="fill"><span class="title">Credits für Extra-Fahrten</span><br><span class="sub muted">Für neue Kamerafahrten · ab 6 €</span></span><span class="muted">›</span></button>
- <button class="card row" data-mode="einmal"><span class="icon">🎞️</span><span class="fill"><span class="title">Ohne Abo: Querformat-Film + 1 Reel</span><br><span class="sub muted">Einmalig 290 € pro Objekt</span></span><span class="muted">›</span></button>`:`<div class="card hero" style="display:flex;flex-direction:column;gap:10px">
- <div class="row" style="align-items:flex-start"><span class="icon">🎞️</span><div class="fill"><p class="title">Querformat-Film + 1 Reel</p><p class="sub muted">Pro Objekt. Film für Website, Exposé und ${S.aud==="makler"?"Portal":"Buchungsseite"}, dazu ein Reel für Instagram.</p></div><div style="text-align:right"><b style="font-size:22px">290 €</b><br><span class="small muted">einmalig</span></div></div>
- ${S.querBought?'<p class="small accent">✓ Gekauft (Demo). Du kannst es jederzeit wieder holen.</p>':""}<button class="primary" data-qpack>Paket kaufen</button></div>
+ ${fam()==="reel"?`<p class="title">Zusatz: Querformat-Film</p>${querCard()}`:""}`:`${querCard()}
  <div class="card" style="display:flex;flex-direction:column;gap:12px">
  <p class="title">Nur Reels</p>
  <div class="row"><button class="step" data-once="-1" aria-label="Weniger">–</button><input type="number" id="once" inputmode="numeric" min="${ONCE_MIN}" max="${ONCE_MAX}" value="${onceN()}" aria-label="Anzahl Reels"><button class="step" data-once="1" aria-label="Mehr">+</button>
@@ -313,7 +319,7 @@ const srcReady=()=>S.rights&&(S.listing||S.photos>=3)&&(S.style==='own'||linkOk(
 const QUER_H=24;
 function querEnd(){let d=S.querEnd;try{d=d||+localStorage.getItem("rev_quer_end")}catch(e){}if(!d)d=Date.now()+QUER_H*3600e3;S.querEnd=d;try{localStorage.setItem("rev_quer_end",d)}catch(e){}return d}
 function querLeft(){const ms=querEnd()-Date.now();if(ms<=0)return"";const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return Math.floor(m/60)+" Std "+String(m%60).padStart(2,"0")+" Min "+String(s).padStart(2,"0")+" Sek"}
-function querCard(){const left=querLeft(),head='<div class="row"><span class="icon">🎞️</span><div class="fill"><p class="title">Querformat-Film</p><p class="sub muted">Pro Objekt, für Website und Exposé.</p></div>';
+function querCard(){const left=querLeft(),head='<div class="row"><span class="icon">🎞️</span><div class="fill"><p class="title">Querformat-Film + 1 Reel</p><p class="sub muted">Pro Objekt, für Website und Exposé. Einmalig, kein Abo.</p></div>';
  if(S.querBought)return `<div class="card">${head}<b>490 €</b></div><p class="small muted" style="margin-top:8px">Dein Einführungspreis ist eingelöst (Demo). Jeder weitere Film kostet 490 €.</p></div>`;
  if(!left)return `<div class="card">${head}<b>490 €</b></div></div>`;
  return `<div class="card hero">${head}<div style="text-align:right"><b style="font-size:20px">290 €</b><br><s class="small muted">490 €</s></div></div>
@@ -357,11 +363,11 @@ impact(){document.querySelectorAll("[data-count]").forEach(el=>{const t=+el.data
 link(){const i=document.getElementById("link"),b=document.getElementById("rate");const ok=()=>{const t=i.value.trim();b.disabled=!(t.includes(".")&&t.length>5&&!t.includes(" "))};i.addEventListener("input",()=>{S.link=i.value;ok()});ok()},
 source(){for(const [id,k] of [['stylelink','styleLink'],['songlink','songLink']]){const i=document.getElementById(id);if(i)i.addEventListener('input',()=>{S[k]=i.value;document.getElementById('gen').disabled=!srcReady()})}},
 edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{S.text=i.value})},
-offer(){const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
+offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
 
 analyzing(){const d=[...document.querySelectorAll("#st div")];d.forEach((el,i)=>later(()=>{el.className="done";el.firstChild.textContent="✓"},(i+1)*1000));later(()=>{S.seen=true;S.listing=true;go("home")},3400)},
 generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;S.regen=false;go("result")},7200)},
-paying(){later(()=>{const p=S.pay;if(p.kind==="plan"){S.plan=p.id;S.credits+=PLANS.find(x=>x.id===p.id).c}else if(p.kind==="pack")S.credits+=p.n;else if(p.kind==="quer")S.querBought=true;go("paid")},1400)}
+paying(){later(()=>{const p=S.pay;if(p.kind==="plan"){S.plan=p.id;S.credits+=ALLPLANS.find(x=>x.id===p.id).c}else if(p.kind==="pack")S.credits+=p.n;else if(p.kind==="quer")S.querBought=true;go("paid")},1400)}
 };
 app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target;if(v.paused)mount(v);else v.pause();return}
  const t=e.target.closest("button,[data-go]");if(!t||t.disabled)return;const d=t.dataset;
@@ -372,7 +378,7 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if(d.rscene!==undefined){S.rScene=+d.rscene;return keep()}
  if(d.rwhy){S.rWhy=d.rwhy;return keep()}
  if("regen" in d){if(S.rWhy==="fehler"&&S.freeLeft>0)S.freeLeft--;else if(S.credits>0)S.credits--;else{S.credBack="result";return go("credits")}S.regen=true;return go("generating")}
- if(d.plan){const p=PLANS.find(x=>x.id===d.plan);S.pay={kind:"plan",id:p.id,label:"Abo "+p.name,sub:p.detail+(p.c?` · ${p.c} Credits im Monat`:"")+(S.yearly?" · jährlich bezahlt":" · monatlich"),price:S.yearly?euro(p.m*10)+" im Jahr":euro(p.m)+" im Monat",abo:true,back:"offer",done:S.made?"result":"home"};return go("pay")}
+ if(d.plan){const p=ALLPLANS.find(x=>x.id===d.plan);S.pay={kind:"plan",id:p.id,label:"Abo "+p.name,sub:p.detail+(p.c?` · ${p.c} Credits im Monat`:"")+(S.yearly?" · jährlich bezahlt":" · monatlich"),price:S.yearly?euro(p.m*10)+" im Jahr":euro(p.m)+" im Monat",abo:true,back:"offer",done:S.made?"result":"home"};return go("pay")}
  if(d.pack!==undefined){const p=PACKS[+d.pack];S.pay={kind:"pack",n:p.n,label:p.n+(p.n>1?" Credits":" Credit"),sub:"1 Credit = 1 neue Kamerafahrt",price:euro(p.p),abo:false,back:"credits",done:S.credBack};return go("pay")}
  if("buy" in d)return go("paying");
  if("qpack" in d){S.pay={kind:"quer",label:"Querformat-Film + 1 Reel",sub:"Pro Objekt · einmalig, kein Abo",price:"290 €",abo:false,back:"offer",done:S.made?"result":"home"};return go("pay")}
@@ -380,13 +386,14 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if(d.tab)return go(d.tab==="create"?(S.made?"result":"source"):d.tab);
  if(d.view!==undefined){S.viewer=+d.view;return go("viewer")}
  if(d.reel)return AFTER.show.move(+d.reel);
- if(d.aud){S.aud=d.aud;S.q=0;S.ans={};return go("quiz")}
+ if(d.aud){S.aud=d.aud;S.q=0;S.ans={};S.fam="";return go("quiz")}
  if(d.opt!==undefined){S.ans[S.q]=+d.opt;if(S.q+1<QUESTIONS[S.aud].length){S.q++;return render()}return go("teaser")}
  if("linkback" in d)return go(S.seen?"home":"teaser");
  if("qback" in d){if(S.q>0){S.q--;return render()}return go("welcome")}
  if(d.year!==undefined){S.yearly=d.year==="1";return render()}
  if(d.src!==undefined){S.listing=d.src==="1";return keep()}
- if("quer" in d){S.querBought=true;return render()}
+ if("quer" in d){S.pay={kind:"quer",label:"Querformat-Film + 1 Reel",sub:"Pro Objekt · Einführungspreis · einmalig, kein Abo",price:"290 €",abo:false,back:"offer",done:S.made?"result":"home"};return go("pay")}
+ if(d.fam){S.fam=d.fam;return keep()}
  if("skip" in d){S.link="";S.listing=false;S.seen=true;return go("home")}
  if(d.mode){S.mode=d.mode;return keep()}
  if(d.once){S.once=Math.min(ONCE_MAX,Math.max(ONCE_MIN,onceN()+ +d.once));return keep()}
