@@ -107,7 +107,7 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 <script>
 const REELS=[{f:"reel2",l:"Villa mit Pool"},{f:"reel1",l:"Anwesen mit Bungalow"},{f:"reel3",l:"Chalet in den Bergen"},{f:"reel4",l:"Stadtvilla mit Garten"},{f:"reel5",l:"Reetdachhof"}];
 const PLANS=[{id:"start",name:"Start",detail:"8 Reels im Monat, alle aus 1 Objekt",m:199,c:0},{id:"pro",name:"Pro",detail:"16 Reels im Monat, verteilt auf bis zu 2 Objekte",m:349,c:5},{id:"buero",name:"Büro",detail:"30 Reels im Monat, verteilt auf bis zu 4 Objekte",m:590,c:15}
-];const QPLANS=[{id:"startq",name:"Start + Querformat",detail:"8 Reels + 1 Querformat-Film im Monat, 1 Objekt",m:349,c:0},{id:"proq",name:"Pro + Querformat",detail:"16 Reels + 2 Querformat-Filme im Monat, bis zu 2 Objekte",m:549,c:5},{id:"bueroq",name:"Büro + Querformat",detail:"30 Reels + 4 Querformat-Filme im Monat, bis zu 4 Objekte",m:890,c:15}];
+];const QPLANS=[{id:"startq",name:"Start + Querformat",detail:"8 Reels + 1 Querformat-Film im Monat, 1 Objekt",m:490,c:0},{id:"proq",name:"Pro + Querformat",detail:"16 Reels + 2 Querformat-Filme im Monat, bis zu 2 Objekte",m:690,c:5},{id:"bueroq",name:"Büro + Querformat",detail:"30 Reels + 4 Querformat-Filme im Monat, bis zu 4 Objekte",m:1290,c:15}];
 const ALLPLANS=[...PLANS,...QPLANS];
 const autoFam=()=>a(0)>=1?"quer":"reel",fam=()=>S.fam||autoFam(),curPlans=()=>fam()==="quer"?QPLANS:PLANS;
 function famIntro(){const q=QUESTIONS[S.aud][0].o[a(0)],u=S.aud==="makler"?"Objekte im Jahr":"Einheiten";
@@ -124,7 +124,7 @@ const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const a=i=>S.ans[i]||0;
 const score=()=>50+a(2)*10;
-const rec=()=>{const L=curPlans();return a(0)===0?L[0]:a(0)===3?L[2]:L[1]};
+const rec=()=>{const L=curPlans();if(fam()==="quer")return L[Math.max(0,a(0)-1)];return a(0)===0?L[0]:a(0)===3?L[2]:L[1]};
 const price=p=>S.yearly?Math.round(p.m*10/12):p.m;
 function findings(){const l=[];if(a(2)===0)l.push(["🎬","Kein Video","Dein Auftritt zeigt nur Fotos. Ein Reel fehlt."]);
  if(S.aud==="makler")l.push(["🖼️","Titelbild","Ein helleres Außenfoto wäre ein stärkeres Titelbild."],["☀️","Licht","Mehrere Innenfotos sind zu dunkel."],["🔢","Reihenfolge","Wohnbereich und Garten gehören nach vorne."]);
