@@ -117,7 +117,7 @@ const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"
 const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
 const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
 gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
-const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service"};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service"};
 let S={...DEFAULT},timers=[];
 const app=document.getElementById("app");
 const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
@@ -295,11 +295,34 @@ result:()=>`<section class="screen center"><h2>${S.format==="quer"?"Deine Film-V
  <button class="primary" data-go="offer">${S.plan?"Ohne Wasserzeichen herunterladen":"Ohne Wasserzeichen: Paket wählen"}</button><button class="link" data-go="edit">Video bearbeiten</button></section>`,
 connect:()=>`<section class="screen"><div class="row">${backBtn(S.made?"examples":"service")}<h1 class="fill" style="font-size:28px">Konten verbinden</h1><span class="pill">Demo</span></div>
  <p class="muted">Wir lesen nur deine Zahlen. Ohne deine Erlaubnis posten wir nichts.</p>
- ${[["ig","📸","Instagram","Business- oder Creator-Konto nötig. Umstellen ist kostenlos."],["tt","🎵","TikTok","Aufrufe, Likes und Shares pro Video."],["yt","▶️","YouTube Shorts","Aufrufe pro Short."]].map(c=>`<div class="card row"><span class="icon">${c[1]}</span><div class="fill"><p class="title">${c[2]}</p><p class="sub muted">${c[3]}</p></div>${S.conn[c[0]]?`<button class="link" data-conn="${c[0]}" style="width:auto">✓ Verbunden</button>`:`<button class="outline" data-conn="${c[0]}" style="width:auto;padding:8px 14px">Verbinden</button>`}</div>`).join("")}
+ ${[["ig","📸","Instagram","Geht mit jedem Konto. Ein persönliches Konto stellen wir mit dir in 1 Minute kostenlos um."],["tt","🎵","TikTok","Aufrufe, Likes und Shares pro Video."],["yt","▶️","YouTube Shorts","Aufrufe pro Short."]].map(c=>`<div class="card row"><span class="icon">${c[1]}</span><div class="fill"><p class="title">${c[2]}</p><p class="sub muted">${c[3]}</p></div>${S.conn[c[0]]?`<button class="link" data-disc="${c[0]}" style="width:auto">✓ Verbunden</button>`:`<button class="outline" data-conn="${c[0]}" style="width:auto;padding:8px 14px">Verbinden</button>`}</div>`).join("")}
  <div class="card row"><span class="icon">🏠</span><div class="fill"><p class="title">ImmoScout24<span class="soon">Bald</span></p><p class="sub muted">Anfragen pro Inserat.</p></div></div>
  <div class="card row"><span class="icon">🔗</span><div class="fill"><p class="title">Tracking-Link</p><p class="sub muted">Jeder Reel bekommt einen eigenen Link zum Inserat. So siehst du, wer vom Reel zum Inserat klickt.</p></div></div>
- <p class="small muted">Demo: Es wird nichts verbunden. In der echten App meldest du dich bei Instagram oder TikTok an und tippst auf „Erlauben“.</p>
+ <p class="small muted">Demo: Es wird nichts wirklich verbunden.</p>
  ${connected()?`<button class="primary" data-go="${S.made?"examples":"home"}">Fertig</button>`:""}</section>`,
+oauth:()=>{const f=S.flow,P={ig:["📸","Instagram"],tt:["🎵","TikTok"],yt:["▶️","YouTube"]}[f.p];
+ if(f.step==="type")return `<section class="screen"><div class="row">${backBtn("connect")}<h1 class="fill" style="font-size:26px">${P[0]} ${P[1]} verbinden</h1></div>
+ <p class="muted">Was für ein Instagram-Konto hast du?</p>
+ <button class="card row" data-fstep="consent"><span class="icon">⭐</span><span class="fill"><span class="title">Creator- oder Business-Konto</span><br><span class="sub muted">Dann geht es direkt weiter.</span></span><span class="muted">›</span></button>
+ <button class="card row" data-fstep="switch"><span class="icon">👤</span><span class="fill"><span class="title">Normales Konto</span><br><span class="sub muted">Kein Problem, wir stellen es kurz um.</span></span><span class="muted">›</span></button>
+ <p class="small muted">Weißt du es nicht? Tipp auf „Normales Konto“, wir zeigen dir, wie du es prüfst.</p></section>`;
+ if(f.step==="switch")return `<section class="screen"><div class="row"><button class="back" data-fstep="type" aria-label="Zurück">‹</button><h1 class="fill" style="font-size:26px">In 1 Minute umstellen</h1></div>
+ <p class="muted">Instagram gibt Zahlen wie Aufrufe nur bei Creator-Konten heraus. Umstellen ist kostenlos.</p>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px">${["Öffne Instagram und geh auf dein Profil.","Tippe oben rechts auf ☰ und dann auf „Kontoart und Tools“.","Wähle „Zu professionellem Konto wechseln“ und dann „Creator“."].map((t,i)=>`<div class="row" style="align-items:flex-start"><b class="accent" style="width:22px">${i+1}</b><span class="fill sub">${t}</span></div>`).join("")}</div>
+ <div class="card row" style="align-items:flex-start"><span class="icon">✅</span><div class="fill"><p class="sub muted">Deine Follower, Beiträge und Nachrichten bleiben. Du kannst jederzeit zurückwechseln.</p></div></div>
+ <div class="grow"></div><button class="outline" data-openig>Instagram öffnen</button><button class="primary" data-fstep="consent">Erledigt, weiter</button></section>`;
+ return `<section class="screen"><div class="row">${backBtn("connect")}<span class="fill"></span><span class="pill">Demo</span></div>
+ <p class="small muted" style="text-align:center">Hier öffnet sich später die Seite von ${P[1]}. Du meldest dich dort an, nicht bei uns.</p>
+ <div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:24px 18px">
+ <div style="font-size:40px">${P[0]}</div><p class="title">RE Visuals möchte auf dein ${P[1]}-Konto zugreifen</p>
+ <div style="align-self:stretch;text-align:left;display:flex;flex-direction:column;gap:8px">
+ <div class="row sub"><span class="accent">✓</span><span class="fill">Aufrufe, Likes und Kommentare deiner Beiträge sehen</span></div>
+ <div class="row sub"><span class="accent">✓</span><span class="fill">Profilname und Follower-Zahl sehen</span></div>
+ <div class="row sub"><span class="muted">✕</span><span class="fill muted">Nichts posten, nichts löschen, keine Nachrichten lesen</span></div></div></div>
+ <div class="grow"></div><button class="primary" data-allow>Erlauben</button><button class="link" data-go="connect">Abbrechen</button></section>`},
+oauthload:()=>`<section class="screen center"><div class="grow"></div><div class="spin"></div><h2>Verbinde mit ${({ig:"Instagram",tt:"TikTok",yt:"YouTube"})[S.flow.p]}</h2><div class="grow"></div></section>`,
+oauthdone:()=>`<section class="screen center"><div class="grow"></div><div style="font-size:64px">✓</div><h1 style="font-size:28px">${({ig:"Instagram",tt:"TikTok",yt:"YouTube"})[S.flow.p]} ist verbunden</h1><p class="muted">Deine Zahlen erscheinen jetzt im Reels-Tab unter „Dein Wachstum“.</p><div class="grow"></div>
+ <button class="primary" data-go="${S.made?"examples":"home"}">Zum Dashboard</button><button class="link" data-go="connect">Weiteres Konto verbinden</button></section>`,
 credits:()=>`<section class="screen"><div class="row">${backBtn(S.credBack)}<h1 class="fill" style="font-size:28px">Credits</h1><span class="pill">${S.credits} übrig</span></div>
  <p class="muted">1 Credit = 1 neue Kamerafahrt, z. B. eine andere Richtung oder ein anderer Blick auf einen Raum.</p>
  <div class="card row" style="align-items:flex-start"><span class="icon">🛟</span><div class="fill"><p class="title">Misslungen? Gratis.</p><p class="sub muted">Ist eine Fahrt verzerrt oder unruhig, machen wir sie pro Reel 2× ohne Credit neu.</p></div></div>
@@ -386,6 +409,7 @@ offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const
 
 analyzing(){const d=[...document.querySelectorAll("#st div")];d.forEach((el,i)=>later(()=>{el.className="done";el.firstChild.textContent="✓"},(i+1)*1000));later(()=>{S.seen=true;S.listing=true;go("home")},3400)},
 generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;S.regen=false;go("result")},7200)},
+oauthload(){later(()=>{S.conn={...S.conn,[S.flow.p]:true};go("oauthdone")},1300)},
 paying(){later(()=>{const p=S.pay;if(p.kind==="plan"){S.plan=p.id;S.credits+=ALLPLANS.find(x=>x.id===p.id).c}else if(p.kind==="pack")S.credits+=p.n;else if(p.kind==="quer")S.querBought=true;go("paid")},1400)}
 };
 app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target;if(v.paused)mount(v);else v.pause();return}
@@ -412,7 +436,11 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if(d.year!==undefined){S.yearly=d.year==="1";return render()}
  if(d.src!==undefined){S.listing=d.src==="1";return keep()}
  if("quer" in d){S.pay={kind:"quer",label:"Querformat-Film + 1 Reel",sub:"Pro Objekt · Einführungspreis · einmalig, kein Abo",price:"290 €",abo:false,back:"offer",done:S.made?"result":"home"};return go("pay")}
- if(d.conn){S.conn={...S.conn,[d.conn]:!S.conn[d.conn]};return keep()}
+ if(d.conn){S.flow={p:d.conn,step:d.conn==="ig"?"type":"consent"};return go("oauth")}
+ if(d.disc){S.conn={...S.conn,[d.disc]:false};return keep()}
+ if(d.fstep){S.flow={...S.flow,step:d.fstep};return render()}
+ if("allow" in d)return go("oauthload");
+ if("openig" in d){try{window.open("https://www.instagram.com/","_blank")}catch(e){}return}
  if(d.fam){S.fam=d.fam;return keep()}
  if("skip" in d){S.link="";S.listing=false;S.seen=true;return go("home")}
  if(d.mode){S.mode=d.mode;return keep()}
@@ -430,7 +458,7 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
 });
 app.addEventListener("input",e=>{const k=e.target.dataset.key;if(k){S[k]=+e.target.value;const sc=app.querySelector(".screen"),y=sc.scrollTop;render();app.querySelector(".screen").scrollTop=y;const n=app.querySelector(`[data-key="${k}"]`);n&&n.focus()}});
 app.addEventListener("change",e=>{if(e.target.id==="pick"){S.photos=e.target.files.length;render()}});
-function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(!VIEWS[S.step])S.step="welcome";if(["pay","paying","paid"].includes(S.step)&&!S.pay)S.step="offer";if(S.step==="paying")S.step="pay";S.regen=false;if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
+function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(!VIEWS[S.step])S.step="welcome";if(["pay","paying","paid"].includes(S.step)&&!S.pay)S.step="offer";if(S.step==="paying")S.step="pay";if(["oauth","oauthload","oauthdone"].includes(S.step))S.step=S.flow?"connect":"service";S.regen=false;if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
