@@ -39,6 +39,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .big{font-size:44px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--card)}
 .pill.g{background:var(--grad);padding:3px 8px}
+/* Start */
+#welcome{padding:0;overflow:hidden}
+#welcome video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease;animation:kb 14s ease-in-out infinite alternate}
+#welcome video.on{opacity:1}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.16)}}
+#welcome .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,15,23,.5) 0,rgba(13,15,23,.25) 25%,rgba(13,15,23,.86) 56%,#0d0f17 82%)}
+#welcome .glow{position:absolute;left:-30%;right:-30%;bottom:-18%;height:55%;background:radial-gradient(closest-side,rgba(242,64,128,.34),rgba(255,148,51,.14) 55%,transparent);animation:gl 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes gl{from{transform:translateX(-7%) scale(1)}to{transform:translateX(7%) scale(1.14)}}
+#welcome .over{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:22px 22px 26px;overflow-y:auto}
+#welcome .over>*{opacity:0;animation:up .65s cubic-bezier(.2,.8,.2,1) forwards}
+#welcome .over>:nth-child(2){animation-delay:.05s}#welcome .over>:nth-child(3){animation-delay:.16s}#welcome .over>:nth-child(4){animation-delay:.28s}#welcome .over>:nth-child(5){animation-delay:.4s}#welcome .over>:nth-child(6){animation-delay:.55s}#welcome .over>:nth-child(7){animation-delay:.66s}#welcome .over>:nth-child(8){animation-delay:.77s}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+#welcome .gr{background:linear-gradient(90deg,#ff9433,#f24080,#ff9433);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+#welcome .card{background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(255,255,255,.12)}
+#welcome .live{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:13px;font-weight:600;padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#welcome .live i{width:8px;height:8px;border-radius:50%;background:#ff804d;animation:pu 1.6s ease-in-out infinite}
+@keyframes pu{50%{opacity:.3;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){#welcome video,#welcome .glow,#welcome .gr,#welcome .live i{animation:none}#welcome .over>*{animation:none;opacity:1}}
 /* Reels */
 #show{padding:0}
 #show video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -160,13 +179,17 @@ impact:()=>`<section class="screen">${backBtn("show")}
  <div class="card"><span class="big" data-count="60" data-pre="">0 %</span><p class="sub">der Deutschen können sich gut vorstellen, ihr neues Zuhause per Video anzusehen.</p><p class="small muted" style="margin-top:6px">Quelle: Innofact für ImmoScout24, 2020, 1.003 Befragte</p></div>
  <div class="card row" style="align-items:flex-start"><span class="icon">👥</span><div class="fill"><p class="title">Neue Leute sehen dich</p><p class="sub muted">Instagram zeigt Reels auch Menschen, die dir noch nicht folgen.</p></div></div>
  <div class="grow"></div><button class="primary" data-go="welcome">Wie gut ist mein Auftritt?</button></section>`,
-welcome:()=>`<section class="screen"><div class="grow"></div><b class="accent sub">RE Visuals</b>
- <h1 style="font-size:36px">Hol dir dein erstes Reel gratis.</h1>
- <p class="muted">3 kurze Fragen. Dann entsteht dein Reel aus deinen Fotos, ohne Dreh.</p>
- <p class="sub"><b class="accent">19 Kunden</b> haben schon bei uns gebucht.</p><div class="grow"></div>
- <p class="muted sub">Ich bin</p>
+welcome:()=>`<section class="screen" id="welcome">
+ <video id="wa" class="on" data-reel="reel2" muted playsinline autoplay loop></video><video id="wb" data-reel="reel3" muted playsinline autoplay loop></video>
+ <div class="shade"></div><div class="glow"></div>
+ <div class="over"><span class="live"><i></i><span id="wl">Villa mit Pool · aus Fotos gemacht</span></span><div class="grow"></div>
+ <b class="accent sub">RE Visuals</b>
+ <h1 style="font-size:38px">Hol dir dein erstes Reel <span class="gr">gratis.</span></h1>
+ <p style="color:rgba(255,255,255,.8)">3 kurze Fragen. Dann entsteht dein Reel aus deinen Fotos, ohne Dreh.</p>
+ <p class="sub"><b class="accent">19 Kunden</b> haben schon bei uns gebucht.</p>
+ <p class="muted sub" style="margin-top:6px">Ich bin</p>
  <button class="card row" data-aud="makler"><span class="icon">🏢</span><span class="fill"><span class="title">Makler</span><br><span class="sub muted">Inserate und Objekte</span></span><span class="muted">›</span></button>
- <button class="card row" data-aud="gastgeber"><span class="icon">🏡</span><span class="fill"><span class="title">Gastgeber</span><br><span class="sub muted">Chalet, Ferienhaus, Hof</span></span><span class="muted">›</span></button></section>`,
+ <button class="card row" data-aud="gastgeber"><span class="icon">🏡</span><span class="fill"><span class="title">Gastgeber</span><br><span class="sub muted">Chalet, Ferienhaus, Hof</span></span><span class="muted">›</span></button></div></section>`,
 quiz:()=>{const qs=QUESTIONS[S.aud],q=qs[S.q];return `<section class="screen">
  <div class="row"><button class="back" data-qback aria-label="Zurück">‹</button><div class="bar"><i style="width:${(S.q+1)/(qs.length+1)*100}%"></i></div></div>
  <p class="muted sub">Frage ${S.q+1} von ${qs.length}</p><h1 style="font-size:28px">${q.t}</h1>
@@ -397,6 +420,9 @@ function mountAll(){document.querySelectorAll("video[data-reel]").forEach(v=>mou
 })();
 let reel=0;
 const AFTER={
+welcome(){const vs=[document.getElementById("wa"),document.getElementById("wb")],lbl=document.getElementById("wl"),order=[1,2,0,3,4];let k=0,cur=0;
+ const next=()=>{k=(k+1)%order.length;const r=REELS[order[k]],nv=vs[1-cur];nv.dataset.reel=r.f;mount(nv,true);later(()=>{nv.classList.add("on");vs[cur].classList.remove("on");cur=1-cur;lbl.textContent=r.l+" · aus Fotos gemacht";later(next,4600)},500)};
+ later(next,4600)},
 show(){const v=document.getElementById("rv"),segs=[...document.querySelectorAll(".segs i")],DUR=7000;let t0=performance.now();
  const load=()=>{v.dataset.reel=REELS[reel].f;mount(v,true);document.getElementById("rl").textContent=REELS[reel].l;t0=performance.now()};
  AFTER.show.move=d=>{reel=(reel+d+REELS.length)%REELS.length;load()};load();
