@@ -136,7 +136,7 @@ const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"
 const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
 const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
 gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
-const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service",regOpen:false,trim:[3,3,3,3],cut:"auto",subs:"auto",subText:["","","",""]};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service",regOpen:false,trim:[3,3,3,3],fx:{tr:true,zoom:true,intro:false,look:true},ver:0,cut:"auto",subs:"auto",subText:["","","",""]};
 let S={...DEFAULT},timers=[];
 const app=document.getElementById("app");
 const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
@@ -235,6 +235,8 @@ edit:()=>`<section class="screen"><div class="row">${backBtn("result")}<h1 class
  <p class="title">Text am Anfang</p>
  <input type="text" id="vtext" maxlength="60" placeholder="z. B. Neu im Angebot" aria-label="Text am Anfang" value="${esc(S.text)}">
  <div class="card row"><span class="fill title">Gesamtlänge</span><b class="accent">${S.order.reduce((t,i)=>t+S.trim[i],0)} Sekunden</b></div>
+ <p class="title">Effekte</p>
+ ${fxChips()}
  <p class="title">Musik</p>
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  <button class="primary" data-go="generating">Neue Version erstellen</button></section>`,
@@ -290,7 +292,7 @@ offer:()=>{const r=rec(),pp=price(r);let calc;
  <details class="card"><summary class="title">Bringt mir das garantiert Erfolg?</summary><p>Garantieren kann das niemand ehrlich, auch kein Kameramann. Aber du musst uns nicht blind vertrauen: Dein erstes Video ist gratis, das Abo ist monatlich kündbar, und in der App siehst du Aufrufe, Profil-Besuche und Anfragen. Inserate mit Video-Besichtigung bekamen laut ImmoScout24 (2020) 40 % mehr Anfragen. Und mit unserer Aufrufe-Garantie gehst du kein Risiko ein: Bekommen deine Reels im ersten Monat nicht mehr Aufrufe als deine letzten 10 Beiträge, ist der 2. Monat gratis.</p></details>
  <details class="card"><summary class="title">Lohnt sich das für mich?</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">${calc}</div></details>
  <button class="primary" data-go="source">Gratis-Video erstellen</button></section>`},
-source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="font-size:28px">Dein Gratis-Video</h1><p class="stp"><b>1</b>Welche Fotos soll ich nehmen?</p>
+source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="font-size:28px">Dein Gratis-Video</h1>${REALERR?`<p class="small" style="color:#ff8a8a">${esc(REALERR)}</p>`:""}<p class="stp"><b>1</b>Welche Fotos soll ich nehmen?</p>
  <button class="card row${S.listing?" on":""}" ${hasLink()?'data-src="1"':'data-go="link"'}><span class="icon">🔗</span><span class="fill"><span class="title">${S.aud==="makler"?"Fotos aus dem Inserat":"Fotos von der Website"}</span><br><span class="sub muted">${hasLink()?"Ich wähle die besten aus.":"Dafür brauche ich erst deinen Link."}</span></span><span class="accent">${S.listing?"◉":"○"}</span></button>
  <button class="card row${S.listing?"":" on"}" data-src="0"><span class="icon">🖼️</span><span class="fill"><span class="title">Eigene Fotos hochladen</span><br><span class="sub muted">Mindestens 3, am besten 8 bis 15.</span></span><span class="accent">${S.listing?"○":"◉"}</span></button>
  ${S.listing?"":`<label class="outline">${S.photos?S.photos+" Fotos ausgewählt":"Fotos auswählen"}<input type="file" id="pick" accept="image/*" multiple hidden></label>`}
@@ -307,6 +309,8 @@ source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="fo
  <button class="card row${S.style==="copy"?" on":""}" data-style="copy"><span class="icon">🔥</span><span class="fill"><span class="title">Wie mein Lieblingsvideo</span><br><span class="sub muted">Gleicher Schnitt, gleiche Übergänge, gleicher Trend.</span></span><span class="accent">${S.style==="copy"?"◉":"○"}</span></button>
  ${S.style==="own"?`<div class="chips">${CUTS.map(c=>`<button class="${S.cut===c[0]?"on":""}" data-cut="${c[0]}">${c[1]}</button>`).join("")}</div><p class="small muted">${CUTS.find(c=>c[0]===S.cut)[2]}</p>`:""}
  ${S.style==="copy"?`<input type="url" id="stylelink" placeholder="Link von Instagram oder TikTok" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Lieblingsvideo" value="${esc(S.styleLink)}"><p class="small muted">Demo: Wir übernehmen Schnitt und Tempo. Bilder und Musik des Videos kopieren wir nicht.</p>`:""}
+ <p class="muted" style="margin-top:4px">Welche Effekte?</p>
+ ${fxChips()}
  <p class="muted" style="margin-top:4px">Welche Musik?</p>
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"],["eigen","Eigener Song"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  ${S.music==="ohne"?'<p class="small muted">Gut für Trends: Den Sound fügst du dann direkt in Instagram hinzu.</p>':""}
@@ -318,8 +322,8 @@ generating:()=>`<section class="screen"><div class="grow"></div><h1 style="font-
  <div class="steps" id="st">${(S.regen?["Foto ansehen","Neue Kamerafahrt erzeugen","Qualität prüfen","Schnitt anpassen"]:["Beste Fotos auswählen","Räume erkennen","Kamerafahrten erzeugen",S.style==="copy"?"Schnitt wie dein Lieblingsvideo":(S.music==="ohne"?"Schnitt":"Schnitt und Musik")]).map(n=>`<div><span>○</span>${n}</div>`).join("")}</div>
  <p class="small muted">Demo-Ablauf: Die echte Erzeugung dauert etwa 20 bis 30 Minuten.</p><div class="grow"></div></section>`,
 result:()=>`<section class="screen center"><h2>${S.format==="quer"?"Deine Film-Vorschau ist fertig":"Dein Reel ist fertig"}</h2>
- <div class="preview${S.format==="quer"?" quer":""}"><video data-reel="${S.aud==="makler"?"reel2":"reel3"}" muted playsinline autoplay loop></video><span>VORSCHAU</span></div>
- <p class="small muted">Demo: Das ist ein Beispiel, nicht aus deinen Fotos.</p>
+ <div class="preview${S.format==="quer"?" quer":""}">${ECHT&&REAL?`<video id="realv" src="${REAL}" controls playsinline autoplay loop></video>`:`<video data-reel="${S.aud==="makler"?"reel2":"reel3"}" muted playsinline autoplay loop></video><span>VORSCHAU</span>`}</div>
+ <p class="small muted">${ECHT&&REAL?"Echter Schnitt mit deinen Einstellungen. Die Kamerafahrten kommen aus dem Projekt-Ordner.":"Demo: Das ist ein Beispiel, nicht aus deinen Fotos."}</p>
  <button class="primary" data-go="offer">${S.plan?"Ohne Wasserzeichen herunterladen":"Ohne Wasserzeichen: Paket wählen"}</button>
  <div class="two"><button class="outline" data-go="edit">Bearbeiten</button><button class="outline" data-regopen>${S.regOpen?"Fahrt-Auswahl schließen":"Fahrt neu machen"}</button></div>
  ${S.regOpen?regenCard():""}
@@ -406,6 +410,9 @@ function regenCard(){if(!S.plan&&!S.querBought)return `<div class="card" style="
  <div class="toggle"><button class="${S.rWhy==="fehler"?"on":""}" data-rwhy="fehler">Ist misslungen</button><button class="${S.rWhy==="anders"?"on":""}" data-rwhy="anders">Will eine andere</button></div>
  <p class="small muted">${hint}</p><button class="outline" data-regen>${lbl}</button></div>`}
 const CUTS=[['auto','Automatisch','Wir wählen den Stil passend zu Objekt und Musik. Jeder Reel sieht anders aus.','Schnitt automatisch'],['ruhig','Ruhig','Lange Fahrten, weiche Übergänge.','ruhiger Schnitt'],['dynamisch','Dynamisch','Schnelle Schnitte im Takt mit leichtem Zoom.','dynamischer Schnitt'],['cinematic','Cinematic','Wie im Kino: schwarze Balken, warme Farben, langsame Fahrten.','Cinematic'],['trend','Trend','Schneller Einstieg mit vier kurzen Bildern, dann wechselndes Tempo.','Trend-Schnitt']];
+const FX=[['tr','Übergänge'],['zoom','Zoom'],['intro','Schneller Einstieg'],['look','Farb-Look']];
+const fxChips=()=>`<div class="chips">${FX.map(f=>`<button class="${S.fx[f[0]]?"on":""}" data-fx="${f[0]}" aria-pressed="${S.fx[f[0]]}">${S.fx[f[0]]?"✓ ":""}${f[1]}</button>`).join("")}</div><p class="small muted">Tippe an, was im Reel vorkommen soll. Ohne Haken bleibt es schlicht: nur harte Schnitte, kein Zoom.</p>`;
+let ECHT=false,FILES=[],REAL=null,REALERR="";
 const subFields=o=>o.map(i=>`<label class="subrow"><span class="small muted">${SCENES[i]}</span><input type="text" class="subin" data-i="${i}" maxlength="24" placeholder="z. B. ${["Ruhige Lage","Offen und hell","Neue Küche","800 m² Grund"][i]}" aria-label="Text für ${SCENES[i]}" value="${esc(S.subText[i]||"")}"></label>`).join("");
 const SCENES=['Außenansicht','Wohnbereich','Küche','Garten und Terrasse'];
 const ONCE=39,ONCE_MIN=3,ONCE_MAX=30;
@@ -416,6 +423,13 @@ const BLOBS={};
 function mount(v,force){const f=v.dataset.reel,src=BLOBS[f]||f+".mp4";v.muted=true;v.defaultMuted=true;v.playsInline=true;v.poster=f+".jpg";
  if(force||v.dataset.src!==src){v.dataset.src=src;v.src=src;v.load()}
  const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+function echtSchnitt(d,bar){let i=0;const tick=()=>{i=Math.min(92,i+1);bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}});later(tick,450)};tick();
+ const sw=k=>S.fx[k]?"an":"aus",ut=S.subs==="auto"?"auto":S.subs==="eigen"?Object.fromEntries(S.order.map(i=>[FILES[i],S.subText[i]||""])):"aus";S.ver++;REALERR="";
+ fetch("/api/reel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stil:S.cut,musik:S.music,titel:S.text,untertitel:ut,uebergaenge:sw("tr"),zoom:sw("zoom"),einstieg:sw("intro"),look:sw("look"),ordnung:S.order.map(i=>FILES[i]),laengen:S.order.map(i=>S.trim[i]),variante:S.ver})})
+ .then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.fehler||"Fehler");return fetch(j.video)})).then(r=>r.blob()).then(b=>{if(S.step!=="generating")return;if(REAL)URL.revokeObjectURL(REAL);REAL=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));S.made=true;S.regen=false;go("result")})
+ .catch(e=>{if(S.step!=="generating")return;REALERR="Der Schnitt hat nicht geklappt: "+e.message;go(S.made?"edit":"source")})}
+function ladeEcht(){fetch("/api/status").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.echt||!j.szenen||j.szenen.length<2)return;ECHT=true;FILES=j.szenen.map(x=>x.datei);const seen={};SCENES.length=0;j.szenen.forEach(x=>{seen[x.name]=(seen[x.name]||0)+1;SCENES.push(seen[x.name]>1?x.name+" "+seen[x.name]:x.name)});
+ const n=FILES.length;DEFAULT.order=[...Array(n).keys()];DEFAULT.trim=Array(n).fill(3);DEFAULT.subText=Array(n).fill("");S.order=[...DEFAULT.order];S.trim=[...DEFAULT.trim];S.subText=[...DEFAULT.subText];render()}).catch(()=>{})}
 function mountAll(){document.querySelectorAll("video[data-reel]").forEach(v=>mount(v))}
 (async()=>{for(const r of REELS){try{const res=await fetch(r.f+".mp4");if(!res.ok)continue;const b=await res.blob();BLOBS[r.f]=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));
  document.querySelectorAll('video[data-reel="'+r.f+'"]').forEach(v=>{if(v.readyState<3||v.paused)mount(v)})}catch(e){}}})();
@@ -444,7 +458,7 @@ edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{
 offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
 
 analyzing(){const d=[...document.querySelectorAll("#st div")];d.forEach((el,i)=>later(()=>{el.className="done";el.firstChild.textContent="✓"},(i+1)*1000));later(()=>{S.seen=true;S.listing=true;go("home")},3400)},
-generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;S.regen=false;go("result")},7200)},
+generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");if(ECHT)return echtSchnitt(d,bar);for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;S.regen=false;go("result")},7200)},
 oauthload(){later(()=>{S.conn={...S.conn,[S.flow.p]:true};go("oauthdone")},1300)},
 paying(){later(()=>{const p=S.pay;if(p.kind==="plan"){S.plan=p.id;S.credits+=ALLPLANS.find(x=>x.id===p.id).c}else if(p.kind==="pack")S.credits+=p.n;else if(p.kind==="quer")S.querBought=true;go("paid")},1400)}
 };
@@ -489,6 +503,7 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if(d.format){S.format=d.format;return keep()}
  if(d.music){S.music=d.music;return keep()}
  if(d.style){S.style=d.style;return keep()}
+ if(d.fx){S.fx={...S.fx,[d.fx]:!S.fx[d.fx]};return keep()}
  if("regopen" in d){S.regOpen=!S.regOpen;return keep()}
  if(d.cut){S.cut=d.cut;return keep()}
  if(d.subs){S.subs=d.subs;return keep()}
@@ -499,7 +514,8 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if("restart" in d){const aud=S.aud;S={...DEFAULT,aud,step:"welcome",ans:{},querEnd:S.querEnd,querBought:S.querBought};return render()}
 });
 app.addEventListener("input",e=>{const k=e.target.dataset.key;if(k){S[k]=+e.target.value;const sc=app.querySelector(".screen"),y=sc.scrollTop;render();app.querySelector(".screen").scrollTop=y;const n=app.querySelector(`[data-key="${k}"]`);n&&n.focus()}});
-app.addEventListener("change",e=>{if(e.target.id==="pick"){S.photos=e.target.files.length;render()}});
+app.addEventListener("change",e=>{if(e.target.id==="pick"){S.photos=e.target.files.length;if(ECHT)[...e.target.files].forEach(f=>fetch("/api/foto?name="+encodeURIComponent(f.name),{method:"PUT",body:f}).catch(()=>{}));render()}});
+ladeEcht();
 function start(saved){if(saved&&saved.step){S={...DEFAULT,...saved};if(["show","impact"].includes(S.step))S.step="welcome";if(!VIEWS[S.step])S.step="welcome";if(["pay","paying","paid"].includes(S.step)&&!S.pay)S.step="offer";if(S.step==="paying")S.step="pay";if(["oauth","oauthload","oauthdone"].includes(S.step))S.step=S.flow?"connect":"service";S.regen=false;if(["analyzing","generating"].includes(S.step))S.step=S.step==="analyzing"?"link":"source"}render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
