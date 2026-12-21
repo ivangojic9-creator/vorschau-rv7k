@@ -462,7 +462,7 @@ generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getE
 oauthload(){later(()=>{S.conn={...S.conn,[S.flow.p]:true};go("oauthdone")},1300)},
 paying(){later(()=>{const p=S.pay;if(p.kind==="plan"){S.plan=p.id;S.credits+=ALLPLANS.find(x=>x.id===p.id).c}else if(p.kind==="pack")S.credits+=p.n;else if(p.kind==="quer")S.querBought=true;go("paid")},1400)}
 };
-app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target;if(v.paused)mount(v);else v.pause();return}
+app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target;if(!v.dataset.reel)return;if(v.paused)mount(v);else v.pause();return}
  const t=e.target.closest("button,[data-go]");if(!t||t.disabled)return;const d=t.dataset;
  if(d.go==="rating"&&!hasLink())return go("link");
  if(d.go==="credits")S.credBack=TABOF[S.step]?S.step:"service";
