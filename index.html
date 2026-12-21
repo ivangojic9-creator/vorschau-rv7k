@@ -428,8 +428,19 @@ function echtSchnitt(d,bar){let i=0;const tick=()=>{i=Math.min(92,i+1);bar.style
  fetch("/api/reel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stil:S.cut,musik:S.music,titel:S.text,untertitel:ut,uebergaenge:sw("tr"),zoom:sw("zoom"),einstieg:sw("intro"),look:sw("look"),ordnung:S.order.map(i=>FILES[i]),laengen:S.order.map(i=>S.trim[i]),variante:S.ver})})
  .then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.fehler||"Fehler");return fetch(j.video)})).then(r=>r.blob()).then(b=>{if(S.step!=="generating")return;if(REAL)URL.revokeObjectURL(REAL);REAL=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));S.made=true;S.regen=false;go("result")})
  .catch(e=>{if(S.step!=="generating")return;REALERR="Der Schnitt hat nicht geklappt: "+e.message;go(S.made?"edit":"source")})}
-function ladeEcht(){fetch("/api/status").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.echt||!j.szenen||j.szenen.length<2)return;ECHT=true;FILES=j.szenen.map(x=>x.datei);const seen={};SCENES.length=0;j.szenen.forEach(x=>{seen[x.name]=(seen[x.name]||0)+1;SCENES.push(seen[x.name]>1?x.name+" "+seen[x.name]:x.name)});
- const n=FILES.length;DEFAULT.order=[...Array(n).keys()];DEFAULT.trim=Array(n).fill(3);DEFAULT.subText=Array(n).fill("");S.order=[...DEFAULT.order];S.trim=[...DEFAULT.trim];S.subText=[...DEFAULT.subText];render()}).catch(()=>{})}
+function echtStart(d,bar){const lbl=d[2];
+ fetch("/api/fahrten").then(r=>r.json()).then(f=>{
+  if(f.laeuft)return warte();
+  if(!f.offen||!f.zugang)return echtSchnitt(d,bar);
+  const usd=f.kosten_usd.toFixed(2).replace(".",",");
+  if(!confirm("Test-Version: Für "+f.offen+" neue Kamerafahrt"+(f.offen>1?"en":"")+" werden "+usd+" $ von deinem Higgsfield-Guthaben ausgegeben. Das dauert etwa "+(f.offen*2)+" bis "+(f.offen*3)+" Minuten.\n\nJetzt erzeugen?"))return echtSchnitt(d,bar);
+  fetch("/api/fahrten",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ok_usd:f.kosten_usd})}).then(r=>r.json()).then(j=>{if(j.fehler&&!j.laeuft){REALERR=j.fehler;return go("source")}warte()})
+ }).catch(()=>echtSchnitt(d,bar));
+ function warte(){if(S.step!=="generating")return;fetch("/api/fahrten").then(r=>r.json()).then(f=>{if(S.step!=="generating")return;
+  if(f.laeuft){bar.style.width=Math.round(5+60*(f.fertig/Math.max(1,f.gesamt)))+"%";if(lbl)lbl.lastChild.textContent=" Kamerafahrt "+Math.min(f.gesamt,f.fertig+1)+" von "+f.gesamt+" wird erzeugt …";return later(warte,5000)}
+  if(f.fehler)REALERR=f.fehler;ladeEcht(()=>{if(FILES.length<2){REALERR=REALERR||"Es braucht mindestens 2 Kamerafahrten.";return go("source")}echtSchnitt(d,bar)})}).catch(()=>later(warte,5000))}}
+function ladeEcht(dann){fetch("/api/status").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.echt||!j.szenen||j.szenen.length<2)return;ECHT=true;FILES=j.szenen.map(x=>x.datei);const seen={};SCENES.length=0;j.szenen.forEach(x=>{seen[x.name]=(seen[x.name]||0)+1;SCENES.push(seen[x.name]>1?x.name+" "+seen[x.name]:x.name)});
+ const n=FILES.length;DEFAULT.order=[...Array(n).keys()];DEFAULT.trim=Array(n).fill(3);DEFAULT.subText=Array(n).fill("");S.order=[...DEFAULT.order];S.trim=[...DEFAULT.trim];S.subText=[...DEFAULT.subText];if(dann)dann();else render()}).catch(()=>{if(dann)dann()})}
 function mountAll(){document.querySelectorAll("video[data-reel]").forEach(v=>mount(v))}
 (async()=>{for(const r of REELS){try{const res=await fetch(r.f+".mp4");if(!res.ok)continue;const b=await res.blob();BLOBS[r.f]=URL.createObjectURL(new Blob([b],{type:"video/mp4"}));
  document.querySelectorAll('video[data-reel="'+r.f+'"]').forEach(v=>{if(v.readyState<3||v.paused)mount(v)})}catch(e){}}})();
@@ -458,7 +469,7 @@ edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{
 offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
 
 analyzing(){const d=[...document.querySelectorAll("#st div")];d.forEach((el,i)=>later(()=>{el.className="done";el.firstChild.textContent="✓"},(i+1)*1000));later(()=>{S.seen=true;S.listing=true;go("home")},3400)},
-generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");if(ECHT)return echtSchnitt(d,bar);for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;S.regen=false;go("result")},7200)},
+generating(){const d=[...document.querySelectorAll("#st div")],bar=document.getElementById("gp");if(ECHT)return echtStart(d,bar);for(let i=1;i<=100;i++)later(()=>{bar.style.width=i+"%";d.forEach((el,k)=>{if(k<Math.floor(i/25)){el.className="done";el.firstChild.textContent="✓"}})},i*70);later(()=>{S.made=true;S.regen=false;go("result")},7200)},
 oauthload(){later(()=>{S.conn={...S.conn,[S.flow.p]:true};go("oauthdone")},1300)},
 paying(){later(()=>{const p=S.pay;if(p.kind==="plan"){S.plan=p.id;S.credits+=ALLPLANS.find(x=>x.id===p.id).c}else if(p.kind==="pack")S.credits+=p.n;else if(p.kind==="quer")S.querBought=true;go("paid")},1400)}
 };
