@@ -118,7 +118,7 @@ details p{margin-top:8px;font-size:15px;color:var(--muted)}
 input[type=number]{width:64px;flex:0 0 64px;padding:8px 4px;border-radius:12px;border:0;background:var(--card);color:#fff;font:inherit;font-size:22px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .bars{display:flex;align-items:flex-end;gap:6px;height:56px}.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--grad);opacity:.85}
-</style>
+.subrow{display:flex;flex-direction:column;gap:4px}.subrow input{margin:0}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -229,12 +229,14 @@ viewer:()=>`<section class="screen" id="view"><video data-reel="${REELS[S.viewer
  <div class="cap"><b style="font-size:20px">${REELS[S.viewer].l}</b><button class="primary" data-go="source">So einen Reel für mich erstellen</button></div></section>`,
 edit:()=>`<section class="screen"><div class="row">${backBtn("result")}<h1 class="fill" style="font-size:28px">Bearbeiten</h1><span class="pill">Demo</span></div>
  <p class="muted">Ändere, was dir nicht gefällt. Die Kamerafahrten bleiben, nur der Schnitt wird neu gemacht.</p>
- <p class="title">Reihenfolge</p>
- ${S.order.map((s,i)=>`<div class="card row" style="padding:10px 14px"><b class="muted" style="width:18px">${i+1}</b><span class="fill title">${SCENES[s]}</span><button class="step" data-move="${i},-1" ${i===0?"disabled":""} aria-label="Nach oben">↑</button><button class="step" data-move="${i},1" ${i===S.order.length-1?"disabled":""} aria-label="Nach unten">↓</button></div>`).join("")}
+ <p class="title">Szenen und Text</p>
+ <p class="small muted">Pfeile ändern die Reihenfolge. ✕ nimmt eine Szene raus. Ins Feld schreibst du den Text für diese Szene.</p>
+ ${S.order.map((s,i)=>`<div class="card" style="padding:10px 14px"><div class="row"><b class="muted" style="width:18px">${i+1}</b><span class="fill title">${SCENES[s]}</span><button class="step" data-move="${i},-1" ${i===0?"disabled":""} aria-label="Nach oben">↑</button><button class="step" data-move="${i},1" ${i===S.order.length-1?"disabled":""} aria-label="Nach unten">↓</button><button class="step" data-del="${i}" ${S.order.length<=2?"disabled":""} aria-label="${SCENES[s]} entfernen">✕</button></div><input type="text" class="subin" data-i="${s}" maxlength="24" placeholder="Text für diese Szene (optional)" aria-label="Text für ${SCENES[s]}" value="${esc(S.subText[s]||"")}" style="margin-top:8px"></div>`).join("")}
+ ${SCENES.some((n,i)=>!S.order.includes(i))?`<div class="chips">${SCENES.map((n,i)=>S.order.includes(i)?"":`<button data-add="${i}">+ ${n}</button>`).join("")}</div>`:""}
+ <p class="title">Text am Anfang</p>
+ <input type="text" id="vtext" maxlength="60" placeholder="z. B. Neu im Angebot" aria-label="Text am Anfang" value="${esc(S.text)}">
  <p class="title">Länge</p>
  <div class="chips">${["15","30","45"].map(l=>`<button class="${S.len===l?"on":""}" data-len="${l}">${l} Sekunden</button>`).join("")}</div>
- <p class="title">Text im Video</p>
- <input type="text" id="vtext" maxlength="60" placeholder="z. B. Neu im Angebot" aria-label="Text im Video" value="${esc(S.text)}">
  <p class="title">Musik</p>
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  <button class="primary" data-go="generating">Neue Version erstellen</button></section>`,
@@ -305,11 +307,11 @@ source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="fo
  <p class="muted" style="margin-top:4px">Welche Musik?</p>
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"],["eigen","Eigener Song"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  ${S.music==="ohne"?'<p class="small muted">Gut für Trends: Den Sound fügst du dann direkt in Instagram hinzu.</p>':""}
- ${S.music==="eigen"?`<input type="url" id="songlink" placeholder="Link zum Song" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Song" value="${esc(S.songLink)}"><p class="small muted">Wichtig: Für Werbung brauchst du die Rechte am Song. Bekannte Hits darfst du meist nicht nutzen.</p>`:""}
- <p class="muted" style="margin-top:4px">Untertitel im Video?</p>
- <div class="chips">${[["auto","Automatisch"],["eigen","Selbst schreiben"],["aus","Keine"]].map(m=>`<button class="${S.subs===m[0]?"on":""}" data-subs="${m[0]}">${m[1]}</button>`).join("")}</div>
- ${S.subs==="auto"?'<p class="small muted">Wir erkennen die Räume und schreiben z. B. „Pool“ oder „Wohnbereich“ dazu.</p>':""}
- ${S.subs==="eigen"?SCENES.map((n,i)=>`<input type="text" class="subin" data-i="${i}" maxlength="24" placeholder="${n}: z. B. ${["Ruhige Lage","Offen und hell","Neue Küche","800 m² Grund"][i]}" aria-label="Untertitel ${n}" value="${esc(S.subText[i]||"")}">`).join("")+'<p class="small muted">Kurz halten, höchstens 24 Zeichen. Leere Felder bleiben ohne Text.</p>':""}`:`<button class="card row" data-adv><span class="icon">⚙️</span><span class="fill"><span class="title">${S.format==="hoch"?"Hochformat":"Querformat"} · ${S.style==="copy"?"wie Lieblingsvideo":CUTS.find(c=>c[0]===S.cut)[3]} · ${({ruhig:"ruhige Musik",modern:"moderne Musik",elegant:"elegante Musik",ohne:"ohne Musik",eigen:"eigener Song"})[S.music]}</span><br><span class="sub muted">Passt meistens. Tippen zum Ändern.</span></span><span class="muted">›</span></button>`}
+ ${S.music==="eigen"?`<input type="url" id="songlink" placeholder="Link zum Song" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Song" value="${esc(S.songLink)}"><p class="small muted">Wichtig: Für Werbung brauchst du die Rechte am Song. Bekannte Hits darfst du meist nicht nutzen.</p>`:""}`:`<button class="card row" data-adv><span class="icon">⚙️</span><span class="fill"><span class="title">${S.format==="hoch"?"Hochformat":"Querformat"} · ${S.style==="copy"?"wie Lieblingsvideo":CUTS.find(c=>c[0]===S.cut)[3]} · ${({ruhig:"ruhige Musik",modern:"moderne Musik",elegant:"elegante Musik",ohne:"ohne Musik",eigen:"eigener Song"})[S.music]}</span><br><span class="sub muted">Passt meistens. Tippen zum Ändern.</span></span><span class="muted">›</span></button>`}
+ <p class="muted" style="margin-top:4px">Willst du Text im Video?</p>
+ <div class="chips">${[["auto","Ja, automatisch"],["eigen","Ja, eigener Text"],["aus","Nein"],["spaeter","Später selbst"]].map(m=>`<button class="${S.subs===m[0]?"on":""}" data-subs="${m[0]}">${m[1]}</button>`).join("")}</div>
+ ${({auto:'<p class="small muted">Wir schreiben den Raum dazu, z. B. „Pool“ oder „Wohnbereich“.</p>',aus:'<p class="small muted">Dein Video bleibt ganz ohne Text.</p>',spaeter:'<p class="small muted">Das Video kommt ohne Text. Danach tippst du auf „Video bearbeiten“ und schreibst ihn selbst dazu.</p>',eigen:'<p class="small muted">Schreib zu jeder Szene, was dort stehen soll. Leere Felder bleiben ohne Text.</p>'})[S.subs]}
+ ${S.subs==="eigen"?subFields(S.order):""}
  <button class="check" data-rights><span class="${S.rights?"accent":"muted"}">${S.rights?"☑":"☐"}</span><span>Ich darf diese Fotos für Werbung nutzen.</span></button>
  <div class="grow"></div><p class="small muted">Dauert etwa 5 bis 10 Minuten. Du bekommst eine Nachricht, wenn das Video fertig ist.</p>
  <button class="primary" id="gen" data-go="generating" ${ready?"":"disabled"}>Jetzt generieren</button></section>`},
@@ -402,7 +404,8 @@ function regenCard(){const free=S.rWhy==="fehler"&&S.freeLeft>0,lbl=free?"Gratis
  <div class="chips">${SCENES.map((s,i)=>`<button class="${S.rScene===i?"on":""}" data-rscene="${i}">${s}</button>`).join("")}</div>
  <div class="toggle"><button class="${S.rWhy==="fehler"?"on":""}" data-rwhy="fehler">Ist misslungen</button><button class="${S.rWhy==="anders"?"on":""}" data-rwhy="anders">Will eine andere</button></div>
  <p class="small muted">${hint}</p><button class="outline" data-regen>${lbl}</button></div>`}
-const CUTS=[['auto','Automatisch','Wir wählen den Stil passend zu Objekt und Musik. Jeder Reel sieht anders aus.','Schnitt automatisch'],['ruhig','Ruhig','Lange Fahrten, weiche Übergänge.','ruhiger Schnitt'],['dynamisch','Dynamisch','Schnelle Schnitte im Takt, Zoom und Lichtblitze.','dynamischer Schnitt'],['cinematic','Cinematic','Wie im Kino: schwarze Balken, warme Farben, langsame Fahrten.','Cinematic'],['trend','Trend','Schneller Einstieg mit vier kurzen Bildern, dann wechselndes Tempo.','Trend-Schnitt']];
+const CUTS=[['auto','Automatisch','Wir wählen den Stil passend zu Objekt und Musik. Jeder Reel sieht anders aus.','Schnitt automatisch'],['ruhig','Ruhig','Lange Fahrten, weiche Übergänge.','ruhiger Schnitt'],['dynamisch','Dynamisch','Schnelle Schnitte im Takt mit leichtem Zoom.','dynamischer Schnitt'],['cinematic','Cinematic','Wie im Kino: schwarze Balken, warme Farben, langsame Fahrten.','Cinematic'],['trend','Trend','Schneller Einstieg mit vier kurzen Bildern, dann wechselndes Tempo.','Trend-Schnitt']];
+const subFields=o=>o.map(i=>`<label class="subrow"><span class="small muted">${SCENES[i]}</span><input type="text" class="subin" data-i="${i}" maxlength="24" placeholder="z. B. ${["Ruhige Lage","Offen und hell","Neue Küche","800 m² Grund"][i]}" aria-label="Text für ${SCENES[i]}" value="${esc(S.subText[i]||"")}"></label>`).join("");
 const SCENES=['Außenansicht','Wohnbereich','Küche','Garten und Terrasse'];
 const ONCE=39,ONCE_MIN=3,ONCE_MAX=30;
 const onceN=()=>Math.min(ONCE_MAX,Math.max(ONCE_MIN,Math.round(+S.once)||ONCE_MIN));
@@ -436,7 +439,7 @@ show(){const v=document.getElementById("rv"),segs=[...document.querySelectorAll(
 impact(){document.querySelectorAll("[data-count]").forEach(el=>{const t=+el.dataset.count;for(let i=1;i<=20;i++)later(()=>el.textContent=el.dataset.pre+Math.round(t*i/20)+" %",i*40)})},
 link(){const i=document.getElementById("link"),b=document.getElementById("rate");const ok=()=>{const t=i.value.trim();b.disabled=!(t.includes(".")&&t.length>5&&!t.includes(" "))};i.addEventListener("input",()=>{S.link=i.value;ok()});ok()},
 source(){for(const [id,k] of [['stylelink','styleLink'],['songlink','songLink']]){const i=document.getElementById(id);if(i)i.addEventListener('input',()=>{S[k]=i.value;document.getElementById('gen').disabled=!srcReady()})}document.querySelectorAll('.subin').forEach(i=>i.addEventListener('input',()=>{S.subText[+i.dataset.i]=i.value}))},
-edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{S.text=i.value})},
+edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{S.text=i.value});document.querySelectorAll('.subin').forEach(j=>j.addEventListener('input',()=>{S.subText[+j.dataset.i]=j.value;if(j.value&&S.subs!=='eigen')S.subs='eigen'}))},
 offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
 
 analyzing(){const d=[...document.querySelectorAll("#st div")];d.forEach((el,i)=>later(()=>{el.className="done";el.firstChild.textContent="✓"},(i+1)*1000));later(()=>{S.seen=true;S.listing=true;go("home")},3400)},
@@ -477,6 +480,8 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if("skip" in d){S.link="";S.listing=false;S.seen=true;return go("home")}
  if(d.mode){S.mode=d.mode;return keep()}
  if(d.once){S.once=Math.min(ONCE_MAX,Math.max(ONCE_MIN,onceN()+ +d.once));return keep()}
+ if(d.del){S.order=S.order.filter((x,k)=>k!==+d.del);return keep()}
+ if(d.add){S.order=[...S.order,+d.add];return keep()}
  if(d.move){const [i,dir]=d.move.split(",").map(Number),o=S.order;[o[i],o[i+dir]]=[o[i+dir],o[i]];return keep()}
  if(d.len){S.len=d.len;return keep()}
  if(d.format){S.format=d.format;return keep()}
