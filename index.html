@@ -136,7 +136,7 @@ const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"
 const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
 const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
 gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
-const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service"};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service",cut:"auto",subs:"auto",subText:["","","",""]};
 let S={...DEFAULT},timers=[];
 const app=document.getElementById("app");
 const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
@@ -210,7 +210,7 @@ home:()=>`<section class="screen">
  :`<button class="card row" data-go="link"><span class="icon">⭐</span><span class="fill"><span class="title">${S.aud==="makler"?"Inserat":"Auftritt"} bewerten lassen</span><br><span class="sub muted">Link einfügen, Note und Tipps bekommen.</span></span><span class="muted">›</span></button>`}
  <div class="card hero">${S.made
   ?`<p class="title">Dein Gratis-Video ist fertig</p><p class="sub">Schau es dir an und hol es dir ohne Wasserzeichen.</p><button class="primary" data-go="result">Ansehen</button>`
-  :`<p class="title">Dein Gratis-Video wartet</p><p class="sub">Hochformat oder Querformat, aus deinen Fotos. Fertig in etwa 20 bis 30 Minuten.</p><button class="primary" data-go="source">Jetzt erstellen</button>`}</div>
+  :`<p class="title">Dein Gratis-Video wartet</p><p class="sub">Hochformat oder Querformat, aus deinen Fotos. Fertig in etwa 5 bis 10 Minuten.</p><button class="primary" data-go="source">Jetzt erstellen</button>`}</div>
  ${S.made?'<button class="outline" data-go="source">Neuer Reel</button>':'<button class="outline" data-go="examples">Beispiele ansehen</button>'}</section>`,
 examples:()=>`<section class="screen"><h1 style="font-size:28px">Reels</h1>
  <p class="title">Meine Reels</p>
@@ -252,7 +252,7 @@ service:()=>`<section class="screen"><h1 style="font-size:28px">Extras</h1>
   <details><summary>Bringt mir das garantiert Erfolg?</summary><p>Garantieren kann das niemand ehrlich, auch kein Kameramann. Aber du musst uns nicht blind vertrauen: Dein erstes Video ist gratis, das Abo ist monatlich kündbar, und in der App siehst du Aufrufe, Profil-Besuche und Anfragen. Inserate mit Video-Besichtigung bekamen laut ImmoScout24 (2020) 40 % mehr Anfragen. Und mit unserer Aufrufe-Garantie gehst du kein Risiko ein: Bekommen deine Reels im ersten Monat nicht mehr Aufrufe als deine letzten 10 Beiträge, ist der 2. Monat gratis.</p></details>
   <details><summary>Muss jemand zu mir kommen und filmen?</summary><p>Nein. Der Reel entsteht aus deinen Fotos.</p></details>
   <details><summary>Sehen alle Reels eines Objekts gleich aus?</summary><p>Nein. Die Kamerafahrten entstehen einmal pro Objekt. Jeder Reel bekommt aber einen eigenen Schnitt, eigene Übergänge, Musik und Text.</p></details>
-  <details><summary>Wie lange dauert ein Reel?</summary><p>Etwa 20 bis 30 Minuten. Du bekommst eine Nachricht, wenn er fertig ist.</p></details>
+  <details><summary>Wie lange dauert ein Reel?</summary><p>Etwa 5 bis 10 Minuten. Du bekommst eine Nachricht, wenn er fertig ist.</p></details>
   <details><summary>Welche Fotos brauche ich?</summary><p>Mindestens 3, am besten 8 bis 15 helle Fotos vom Objekt.</p></details>
   <details><summary>Was, wenn eine Kamerafahrt nicht gut wird?</summary><p>Ist eine Fahrt misslungen, machen wir sie pro Reel 2× gratis neu. Möchtest du darüber hinaus eine andere Fahrt, kostet das 1 Credit.</p></details>
   <details><summary>Kann ich kündigen?</summary><p>Ja, monatlich. Das Abo kündigst du in den iPhone-Einstellungen unter Abos.</p></details>
@@ -298,15 +298,20 @@ source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="fo
  <div class="toggle"><button class="${S.format==="hoch"?"on":""}" data-format="hoch">Hochformat · Reel</button><button class="${S.format==="quer"?"on":""}" data-format="quer">Querformat · Film</button></div>
  <p class="small muted">${S.format==="hoch"?"Für Instagram, TikTok und WhatsApp-Status.":"Kurze Vorschau für Website, Exposé und Inserat."}</p>
  <p class="muted" style="margin-top:4px">Welcher Stil?</p>
- <button class="card row${S.style==="own"?" on":""}" data-style="own"><span class="icon">✨</span><span class="fill"><span class="title">Unser Stil</span><br><span class="sub muted">Ruhig und hochwertig.</span></span><span class="accent">${S.style==="own"?"◉":"○"}</span></button>
+ <button class="card row${S.style==="own"?" on":""}" data-style="own"><span class="icon">✨</span><span class="fill"><span class="title">Unser Schnitt</span><br><span class="sub muted">Vier Stile. Jeder Reel wird anders.</span></span><span class="accent">${S.style==="own"?"◉":"○"}</span></button>
  <button class="card row${S.style==="copy"?" on":""}" data-style="copy"><span class="icon">🔥</span><span class="fill"><span class="title">Wie mein Lieblingsvideo</span><br><span class="sub muted">Gleicher Schnitt, gleiche Übergänge, gleicher Trend.</span></span><span class="accent">${S.style==="copy"?"◉":"○"}</span></button>
+ ${S.style==="own"?`<div class="chips">${CUTS.map(c=>`<button class="${S.cut===c[0]?"on":""}" data-cut="${c[0]}">${c[1]}</button>`).join("")}</div><p class="small muted">${CUTS.find(c=>c[0]===S.cut)[2]}</p>`:""}
  ${S.style==="copy"?`<input type="url" id="stylelink" placeholder="Link von Instagram oder TikTok" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Lieblingsvideo" value="${esc(S.styleLink)}"><p class="small muted">Demo: Wir übernehmen Schnitt und Tempo. Bilder und Musik des Videos kopieren wir nicht.</p>`:""}
  <p class="muted" style="margin-top:4px">Welche Musik?</p>
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"],["eigen","Eigener Song"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  ${S.music==="ohne"?'<p class="small muted">Gut für Trends: Den Sound fügst du dann direkt in Instagram hinzu.</p>':""}
- ${S.music==="eigen"?`<input type="url" id="songlink" placeholder="Link zum Song" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Song" value="${esc(S.songLink)}"><p class="small muted">Wichtig: Für Werbung brauchst du die Rechte am Song. Bekannte Hits darfst du meist nicht nutzen.</p>`:""}`:`<button class="card row" data-adv><span class="icon">⚙️</span><span class="fill"><span class="title">${S.format==="hoch"?"Hochformat":"Querformat"} · ${S.style==="copy"?"wie Lieblingsvideo":"unser Stil"} · ${({ruhig:"ruhige Musik",modern:"moderne Musik",elegant:"elegante Musik",ohne:"ohne Musik",eigen:"eigener Song"})[S.music]}</span><br><span class="sub muted">Passt meistens. Tippen zum Ändern.</span></span><span class="muted">›</span></button>`}
+ ${S.music==="eigen"?`<input type="url" id="songlink" placeholder="Link zum Song" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Song" value="${esc(S.songLink)}"><p class="small muted">Wichtig: Für Werbung brauchst du die Rechte am Song. Bekannte Hits darfst du meist nicht nutzen.</p>`:""}
+ <p class="muted" style="margin-top:4px">Untertitel im Video?</p>
+ <div class="chips">${[["auto","Automatisch"],["eigen","Selbst schreiben"],["aus","Keine"]].map(m=>`<button class="${S.subs===m[0]?"on":""}" data-subs="${m[0]}">${m[1]}</button>`).join("")}</div>
+ ${S.subs==="auto"?'<p class="small muted">Wir erkennen die Räume und schreiben z. B. „Pool“ oder „Wohnbereich“ dazu.</p>':""}
+ ${S.subs==="eigen"?SCENES.map((n,i)=>`<input type="text" class="subin" data-i="${i}" maxlength="24" placeholder="${n}: z. B. ${["Ruhige Lage","Offen und hell","Neue Küche","800 m² Grund"][i]}" aria-label="Untertitel ${n}" value="${esc(S.subText[i]||"")}">`).join("")+'<p class="small muted">Kurz halten, höchstens 24 Zeichen. Leere Felder bleiben ohne Text.</p>':""}`:`<button class="card row" data-adv><span class="icon">⚙️</span><span class="fill"><span class="title">${S.format==="hoch"?"Hochformat":"Querformat"} · ${S.style==="copy"?"wie Lieblingsvideo":CUTS.find(c=>c[0]===S.cut)[3]} · ${({ruhig:"ruhige Musik",modern:"moderne Musik",elegant:"elegante Musik",ohne:"ohne Musik",eigen:"eigener Song"})[S.music]}</span><br><span class="sub muted">Passt meistens. Tippen zum Ändern.</span></span><span class="muted">›</span></button>`}
  <button class="check" data-rights><span class="${S.rights?"accent":"muted"}">${S.rights?"☑":"☐"}</span><span>Ich darf diese Fotos für Werbung nutzen.</span></button>
- <div class="grow"></div><p class="small muted">Dauert etwa 20 bis 30 Minuten. Du bekommst eine Nachricht, wenn das Video fertig ist.</p>
+ <div class="grow"></div><p class="small muted">Dauert etwa 5 bis 10 Minuten. Du bekommst eine Nachricht, wenn das Video fertig ist.</p>
  <button class="primary" id="gen" data-go="generating" ${ready?"":"disabled"}>Jetzt generieren</button></section>`},
 generating:()=>`<section class="screen"><div class="grow"></div><h1 style="font-size:28px">${S.regen?"Neue Fahrt: "+SCENES[S.rScene]:S.format==="quer"?"Dein Film entsteht":"Dein Reel entsteht"}</h1><div class="bar" style="flex:0 0 6px"><i id="gp" style="width:0;transition:none"></i></div>
  <div class="steps" id="st">${(S.regen?["Foto ansehen","Neue Kamerafahrt erzeugen","Qualität prüfen","Schnitt anpassen"]:["Beste Fotos auswählen","Räume erkennen","Kamerafahrten erzeugen",S.style==="copy"?"Schnitt wie dein Lieblingsvideo":(S.music==="ohne"?"Schnitt":"Schnitt und Musik")]).map(n=>`<div><span>○</span>${n}</div>`).join("")}</div>
@@ -397,6 +402,7 @@ function regenCard(){const free=S.rWhy==="fehler"&&S.freeLeft>0,lbl=free?"Gratis
  <div class="chips">${SCENES.map((s,i)=>`<button class="${S.rScene===i?"on":""}" data-rscene="${i}">${s}</button>`).join("")}</div>
  <div class="toggle"><button class="${S.rWhy==="fehler"?"on":""}" data-rwhy="fehler">Ist misslungen</button><button class="${S.rWhy==="anders"?"on":""}" data-rwhy="anders">Will eine andere</button></div>
  <p class="small muted">${hint}</p><button class="outline" data-regen>${lbl}</button></div>`}
+const CUTS=[['auto','Automatisch','Wir wählen den Stil passend zu Objekt und Musik. Jeder Reel sieht anders aus.','Schnitt automatisch'],['ruhig','Ruhig','Lange Fahrten, weiche Übergänge.','ruhiger Schnitt'],['dynamisch','Dynamisch','Schnelle Schnitte im Takt, Zoom und Lichtblitze.','dynamischer Schnitt'],['cinematic','Cinematic','Wie im Kino: schwarze Balken, warme Farben, langsame Fahrten.','Cinematic'],['trend','Trend','Schneller Einstieg mit vier kurzen Bildern, dann wechselndes Tempo.','Trend-Schnitt']];
 const SCENES=['Außenansicht','Wohnbereich','Küche','Garten und Terrasse'];
 const ONCE=39,ONCE_MIN=3,ONCE_MAX=30;
 const onceN=()=>Math.min(ONCE_MAX,Math.max(ONCE_MIN,Math.round(+S.once)||ONCE_MIN));
@@ -429,7 +435,7 @@ show(){const v=document.getElementById("rv"),segs=[...document.querySelectorAll(
  const tick=now=>{const p=(now-t0)/DUR;segs.forEach((s,i)=>s.style.width=(i<reel?100:i===reel?Math.min(p,1)*100:0)+"%");if(p>=1)AFTER.show.move(1);render.raf=requestAnimationFrame(tick)};render.raf=requestAnimationFrame(tick)},
 impact(){document.querySelectorAll("[data-count]").forEach(el=>{const t=+el.dataset.count;for(let i=1;i<=20;i++)later(()=>el.textContent=el.dataset.pre+Math.round(t*i/20)+" %",i*40)})},
 link(){const i=document.getElementById("link"),b=document.getElementById("rate");const ok=()=>{const t=i.value.trim();b.disabled=!(t.includes(".")&&t.length>5&&!t.includes(" "))};i.addEventListener("input",()=>{S.link=i.value;ok()});ok()},
-source(){for(const [id,k] of [['stylelink','styleLink'],['songlink','songLink']]){const i=document.getElementById(id);if(i)i.addEventListener('input',()=>{S[k]=i.value;document.getElementById('gen').disabled=!srcReady()})}},
+source(){for(const [id,k] of [['stylelink','styleLink'],['songlink','songLink']]){const i=document.getElementById(id);if(i)i.addEventListener('input',()=>{S[k]=i.value;document.getElementById('gen').disabled=!srcReady()})}document.querySelectorAll('.subin').forEach(i=>i.addEventListener('input',()=>{S.subText[+i.dataset.i]=i.value}))},
 edit(){const i=document.getElementById('vtext');i.addEventListener('input',()=>{S.text=i.value})},
 offer(){later(tickQuer,1000);const i=document.getElementById("once");if(i){const upd=()=>{document.getElementById("oncesum").textContent=euro(onceN()*ONCE);document.getElementById("oncehint").textContent=onceHint()};i.addEventListener("input",()=>{S.once=i.value;upd()});i.addEventListener("change",()=>{S.once=onceN();i.value=S.once;upd()})}},
 
@@ -476,6 +482,8 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if(d.format){S.format=d.format;return keep()}
  if(d.music){S.music=d.music;return keep()}
  if(d.style){S.style=d.style;return keep()}
+ if(d.cut){S.cut=d.cut;return keep()}
+ if(d.subs){S.subs=d.subs;return keep()}
  if("adv" in d){S.adv=true;return keep()}
  if("trend" in d){S.adv=true;S.style="copy";return go(S.made?"result":"source")}
  if("ref" in d){const t="Mein Code für RE Visuals: "+refCode();try{navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}S.refCopied=true;return keep()}
