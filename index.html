@@ -136,7 +136,7 @@ const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"
 const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
 const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
 gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
-const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service",regOpen:false,cut:"auto",subs:"auto",subText:["","","",""]};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service",regOpen:false,trim:[3,3,3,3],cut:"auto",subs:"auto",subText:["","","",""]};
 let S={...DEFAULT},timers=[];
 const app=document.getElementById("app");
 const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
@@ -229,13 +229,12 @@ viewer:()=>`<section class="screen" id="view"><video data-reel="${REELS[S.viewer
 edit:()=>`<section class="screen"><div class="row">${backBtn("result")}<h1 class="fill" style="font-size:28px">Bearbeiten</h1><span class="pill">Demo</span></div>
  <p class="muted">Ändere, was dir nicht gefällt. Die Kamerafahrten bleiben, nur der Schnitt wird neu gemacht.</p>
  <p class="title">Szenen und Text</p>
- <p class="small muted">Pfeile ändern die Reihenfolge. ✕ nimmt eine Szene raus. Ins Feld schreibst du den Text für diese Szene.</p>
- ${S.order.map((s,i)=>`<div class="card" style="padding:10px 14px"><div class="row"><b class="muted" style="width:18px">${i+1}</b><span class="fill title">${SCENES[s]}</span><button class="step" data-move="${i},-1" ${i===0?"disabled":""} aria-label="Nach oben">↑</button><button class="step" data-move="${i},1" ${i===S.order.length-1?"disabled":""} aria-label="Nach unten">↓</button><button class="step" data-del="${i}" ${S.order.length<=2?"disabled":""} aria-label="${SCENES[s]} entfernen">✕</button></div><input type="text" class="subin" data-i="${s}" maxlength="24" placeholder="Text für diese Szene (optional)" aria-label="Text für ${SCENES[s]}" value="${esc(S.subText[s]||"")}" style="margin-top:8px"></div>`).join("")}
+ <p class="small muted">Pfeile ändern die Reihenfolge, ✕ nimmt eine Szene raus. Mit − und + kürzt oder verlängerst du sie.</p>
+ ${S.order.map((s,i)=>`<div class="card" style="padding:10px 14px"><div class="row"><b class="muted" style="width:18px">${i+1}</b><span class="fill title">${SCENES[s]}</span><button class="step" data-move="${i},-1" ${i===0?"disabled":""} aria-label="Nach oben">↑</button><button class="step" data-move="${i},1" ${i===S.order.length-1?"disabled":""} aria-label="Nach unten">↓</button><button class="step" data-del="${i}" ${S.order.length<=2?"disabled":""} aria-label="${SCENES[s]} entfernen">✕</button></div><div class="row" style="margin-top:8px"><span class="fill small muted">Länge der Szene</span><button class="step" data-trim="${s},-1" ${S.trim[s]<=1?"disabled":""} aria-label="${SCENES[s]} kürzen">−</button><b style="width:44px;text-align:center">${S.trim[s]} s</b><button class="step" data-trim="${s},1" ${S.trim[s]>=5?"disabled":""} aria-label="${SCENES[s]} verlängern">+</button></div><input type="text" class="subin" data-i="${s}" maxlength="24" placeholder="Text für diese Szene (optional)" aria-label="Text für ${SCENES[s]}" value="${esc(S.subText[s]||"")}" style="margin-top:8px"></div>`).join("")}
  ${SCENES.some((n,i)=>!S.order.includes(i))?`<div class="chips">${SCENES.map((n,i)=>S.order.includes(i)?"":`<button data-add="${i}">+ ${n}</button>`).join("")}</div>`:""}
  <p class="title">Text am Anfang</p>
  <input type="text" id="vtext" maxlength="60" placeholder="z. B. Neu im Angebot" aria-label="Text am Anfang" value="${esc(S.text)}">
- <p class="title">Länge</p>
- <div class="chips">${["15","30","45"].map(l=>`<button class="${S.len===l?"on":""}" data-len="${l}">${l} Sekunden</button>`).join("")}</div>
+ <div class="card row"><span class="fill title">Gesamtlänge</span><b class="accent">${S.order.reduce((t,i)=>t+S.trim[i],0)} Sekunden</b></div>
  <p class="title">Musik</p>
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  <button class="primary" data-go="generating">Neue Version erstellen</button></section>`,
@@ -255,7 +254,7 @@ service:()=>`<section class="screen"><h1 style="font-size:28px">Extras</h1>
   <details><summary>Sehen alle Reels eines Objekts gleich aus?</summary><p>Nein. Die Kamerafahrten entstehen einmal pro Objekt. Jeder Reel bekommt aber einen eigenen Schnitt, eigene Übergänge, Musik und Text.</p></details>
   <details><summary>Wie lange dauert ein Reel?</summary><p>Etwa 5 bis 10 Minuten. Du bekommst eine Nachricht, wenn er fertig ist.</p></details>
   <details><summary>Welche Fotos brauche ich?</summary><p>Mindestens 3, am besten 8 bis 15 helle Fotos vom Objekt.</p></details>
-  <details><summary>Was, wenn eine Kamerafahrt nicht gut wird?</summary><p>Ist eine Fahrt misslungen, machen wir sie pro Reel 2× gratis neu. Möchtest du darüber hinaus eine andere Fahrt, kostet das 1 Credit.</p></details>
+  <details><summary>Was, wenn eine Kamerafahrt nicht gut wird?</summary><p>Mit einem Paket machen wir misslungene Fahrten pro Reel 2× gratis neu. Beim Gratis-Video gibt es keine neuen Fahrten. Möchtest du darüber hinaus eine andere Fahrt, kostet das 1 Credit.</p></details>
   <details><summary>Kann ich kündigen?</summary><p>Ja, monatlich. Das Abo kündigst du in den iPhone-Einstellungen unter Abos.</p></details>
  </div>
  <button class="link" data-restart>Check neu starten</button></section>`,
@@ -400,7 +399,7 @@ function dash(){if(!connected())return `<div class="card" style="display:flex;fl
  <div class="card row" style="margin:0;align-items:flex-start"><span class="icon">📈</span><div class="fill"><p class="title">Was es dir bringen kann</p><p class="sub muted">${money}</p></div></div>
  <div class="card row" style="margin:0;align-items:flex-start;border-color:var(--accent)"><span class="icon">✅</span><div class="fill"><p class="title">Garantie erfüllt</p><p class="sub muted">Deine Reels haben 4× mehr Aufrufe als deine letzten 10 Beiträge.</p></div></div>
  <p class="small muted">Beispiel-Ansicht mit erfundenen Zahlen. Videograf mit etwa ${euro(VIDEOGRAF)} pro Objekt gerechnet. Provision aus deinen Angaben bei „Lohnt sich das für mich?“.</p></div>`}
-function regenCard(){const free=S.rWhy==="fehler"&&S.freeLeft>0,lbl=free?"Gratis neu erzeugen":S.credits>0?"Für 1 Credit neu erzeugen":"Credits holen";
+function regenCard(){if(!S.plan&&!S.querBought)return `<div class="card" style="display:flex;flex-direction:column;gap:10px;text-align:left;align-self:stretch"><p class="title">Neue Kamerafahrt</p><p class="small muted">Beim Gratis-Video gibt es keine neuen Fahrten. Mit einem Paket machen wir misslungene Fahrten 2× pro Reel gratis neu.</p><button class="outline" data-go="offer">Pakete ansehen</button></div>`;const free=S.rWhy==="fehler"&&S.freeLeft>0,lbl=free?"Gratis neu erzeugen":S.credits>0?"Für 1 Credit neu erzeugen":"Credits holen";
  const hint=S.rWhy==="fehler"?(S.freeLeft>0?`Verzerrt oder unruhig? Wir machen sie gratis neu. Noch ${S.freeLeft} von 2 bei diesem Reel.`:"Die 2 Gratis-Versuche bei diesem Reel sind aufgebraucht. Jede weitere Fahrt kostet 1 Credit."):`Andere Richtung oder anderer Blick: 1 Credit = 1 neue Fahrt. Du hast ${S.credits} Credits.`;
  return `<div class="card" style="display:flex;flex-direction:column;gap:10px;text-align:left;align-self:stretch"><p class="title">Eine Kamerafahrt gefällt dir nicht?</p>
  <div class="chips">${SCENES.map((s,i)=>`<button class="${S.rScene===i?"on":""}" data-rscene="${i}">${s}</button>`).join("")}</div>
@@ -482,6 +481,7 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if("skip" in d){S.link="";S.listing=false;S.seen=true;return go("home")}
  if(d.mode){S.mode=d.mode;return keep()}
  if(d.once){S.once=Math.min(ONCE_MAX,Math.max(ONCE_MIN,onceN()+ +d.once));return keep()}
+ if(d.trim){const [i,dir]=d.trim.split(",").map(Number);S.trim=S.trim.map((v,k)=>k===i?Math.max(1,Math.min(5,v+dir)):v);return keep()}
  if(d.del){S.order=S.order.filter((x,k)=>k!==+d.del);return keep()}
  if(d.add){S.order=[...S.order,+d.add];return keep()}
  if(d.move){const [i,dir]=d.move.split(",").map(Number),o=S.order;[o[i],o[i+dir]]=[o[i+dir],o[i]];return keep()}
