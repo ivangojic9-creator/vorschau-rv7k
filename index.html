@@ -118,7 +118,7 @@ details p{margin-top:8px;font-size:15px;color:var(--muted)}
 input[type=number]{width:64px;flex:0 0 64px;padding:8px 4px;border-radius:12px;border:0;background:var(--card);color:#fff;font:inherit;font-size:22px;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .bars{display:flex;align-items:flex-end;gap:6px;height:56px}.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--grad);opacity:.85}
-.subrow{display:flex;flex-direction:column;gap:4px}.subrow input{margin:0}</style>
+.subrow{display:flex;flex-direction:column;gap:4px}.subrow input{margin:0}.stp{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:6px}.stp b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--grad);color:#fff;font-size:13px;display:grid;place-items:center}.two{display:flex;gap:10px}.two>*{flex:1}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -136,7 +136,7 @@ const PACKS=[{n:1,p:6},{n:5,p:25,tag:"Beliebt"},{n:15,p:60,tag:"Am günstigsten"
 const SOCIAL=[{t:"Nutzt du schon Videos?",o:["Nein","Selten","Bei jedem Objekt"]}];
 const QUESTIONS={makler:[{t:"Wie viele Objekte nimmst du pro Jahr rein?",o:["1–5","6–15","16–30","Mehr als 30"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Aufträge","Schneller verkaufen","Zeit sparen","Moderner auftreten"]},...SOCIAL],
 gastgeber:[{t:"Wie viele Einheiten vermietest du?",o:["1","2–4","5–10","Mehr als 10"]},{t:"Was ist dein wichtigstes Ziel?",o:["Mehr Direktbuchungen","Nebensaison füllen","Höhere Preise","Zeit sparen"]},...SOCIAL]};
-const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service",cut:"auto",subs:"auto",subText:["","","",""]};
+const DEFAULT={step:"welcome",aud:"makler",q:0,ans:{},link:"",yearly:true,listing:true,photos:0,rights:false,sale:500000,comm:3,night:220,nights:4,fee:15,fam:"",conn:{ig:false,tt:false,yt:false},flow:null,made:false,viewer:0,style:"own",styleLink:"",querEnd:0,querBought:false,format:"hoch",music:"ruhig",songLink:"",mode:"abo",once:5,seen:false,adv:false,order:[0,1,2,3],len:"30",text:"",ref:"",refCopied:false,credits:0,freeLeft:2,rScene:0,rWhy:"fehler",regen:false,plan:"",pay:null,credBack:"service",regOpen:false,cut:"auto",subs:"auto",subText:["","","",""]};
 let S={...DEFAULT},timers=[];
 const app=document.getElementById("app");
 const euro=v=>Math.round(v).toLocaleString("de-DE")+" €";
@@ -216,14 +216,13 @@ examples:()=>`<section class="screen"><h1 style="font-size:28px">Reels</h1>
  <p class="title">Meine Reels</p>
  ${S.made?`<button class="card row" data-go="result"><span class="icon">🎬</span><span class="fill"><span class="title">Dein Gratis-Video</span><br><span class="sub muted">Ansehen, bearbeiten, Paket wählen.</span></span><span class="muted">›</span></button>
  ${dash()}`:`<div class="card"><p class="title">Noch kein Reel</p><p class="sub muted">Dein erstes ist gratis und entsteht aus deinen Fotos.</p></div>`}
-  <p class="title">So funktioniert es</p>
- <div class="card row" style="align-items:flex-start"><span class="icon">🎥</span><div class="fill"><p class="title">So entstehen deine Reels</p><p class="sub muted">Pro Objekt erzeugen wir die Kamerafahrten einmal. Daraus schneiden wir alle Reels: jedes Mal mit neuer Reihenfolge, neuen Übergängen, neuer Musik und aktuellen Trends.</p></div></div>
- <p class="title">Wo du es einsetzt</p>
- <div class="card"><p class="sub muted" style="margin-bottom:8px">Hochformat-Reels</p><span class="tag">Instagram</span><span class="tag">TikTok</span><span class="tag">YouTube Shorts</span><span class="tag">WhatsApp-Status</span>
- <p class="sub muted" style="margin:8px 0">Querformat-Film</p><span class="tag">Website</span><span class="tag">Exposé</span><span class="tag">${S.aud==="makler"?"Inserat im Portal":"Buchungsseite"}</span><span class="tag">YouTube</span></div>
  <p class="title">Beispiele</p><p class="sub muted">Echte Reels von uns. Alle aus Fotos gemacht, ohne Dreh.</p>
  <div class="grid">${thumbs()}</div>
- <button class="primary" data-go="source">So einen Reel für mich erstellen</button></section>`,
+ <button class="primary" data-go="source">So einen Reel für mich erstellen</button>
+ <details class="card"><summary class="title">So entstehen deine Reels</summary><p class="sub muted" style="margin-top:8px">Pro Objekt erzeugen wir die Kamerafahrten einmal. Daraus schneiden wir alle Reels: jedes Mal mit neuer Reihenfolge, neuen Übergängen und neuer Musik.</p></details>
+ <details class="card"><summary class="title">Wo du es einsetzt</summary><p class="sub muted" style="margin:8px 0">Hochformat-Reels</p><span class="tag">Instagram</span><span class="tag">TikTok</span><span class="tag">YouTube Shorts</span><span class="tag">WhatsApp-Status</span>
+ <p class="sub muted" style="margin:8px 0">Querformat-Film</p><span class="tag">Website</span><span class="tag">Exposé</span><span class="tag">${S.aud==="makler"?"Inserat im Portal":"Buchungsseite"}</span><span class="tag">YouTube</span></details>
+ </section>`,
 viewer:()=>`<section class="screen" id="view"><video data-reel="${REELS[S.viewer].f}" muted playsinline autoplay loop></video>
  <button class="x" data-go="examples" aria-label="Schließen">✕</button>
  <div class="cap"><b style="font-size:20px">${REELS[S.viewer].l}</b><button class="primary" data-go="source">So einen Reel für mich erstellen</button></div></section>`,
@@ -292,10 +291,15 @@ offer:()=>{const r=rec(),pp=price(r);let calc;
  <details class="card"><summary class="title">Bringt mir das garantiert Erfolg?</summary><p>Garantieren kann das niemand ehrlich, auch kein Kameramann. Aber du musst uns nicht blind vertrauen: Dein erstes Video ist gratis, das Abo ist monatlich kündbar, und in der App siehst du Aufrufe, Profil-Besuche und Anfragen. Inserate mit Video-Besichtigung bekamen laut ImmoScout24 (2020) 40 % mehr Anfragen. Und mit unserer Aufrufe-Garantie gehst du kein Risiko ein: Bekommen deine Reels im ersten Monat nicht mehr Aufrufe als deine letzten 10 Beiträge, ist der 2. Monat gratis.</p></details>
  <details class="card"><summary class="title">Lohnt sich das für mich?</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">${calc}</div></details>
  <button class="primary" data-go="source">Gratis-Video erstellen</button></section>`},
-source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="font-size:28px">Dein Gratis-Video</h1><p class="muted">Welche Fotos soll ich nehmen?</p>
+source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="font-size:28px">Dein Gratis-Video</h1><p class="stp"><b>1</b>Welche Fotos soll ich nehmen?</p>
  <button class="card row${S.listing?" on":""}" ${hasLink()?'data-src="1"':'data-go="link"'}><span class="icon">🔗</span><span class="fill"><span class="title">${S.aud==="makler"?"Fotos aus dem Inserat":"Fotos von der Website"}</span><br><span class="sub muted">${hasLink()?"Ich wähle die besten aus.":"Dafür brauche ich erst deinen Link."}</span></span><span class="accent">${S.listing?"◉":"○"}</span></button>
  <button class="card row${S.listing?"":" on"}" data-src="0"><span class="icon">🖼️</span><span class="fill"><span class="title">Eigene Fotos hochladen</span><br><span class="sub muted">Mindestens 3, am besten 8 bis 15.</span></span><span class="accent">${S.listing?"○":"◉"}</span></button>
  ${S.listing?"":`<label class="outline">${S.photos?S.photos+" Fotos ausgewählt":"Fotos auswählen"}<input type="file" id="pick" accept="image/*" multiple hidden></label>`}
+ <p class="stp"><b>2</b>Willst du Text im Video?</p>
+ <div class="chips">${[["auto","Ja, automatisch"],["eigen","Ja, eigener Text"],["aus","Nein"],["spaeter","Später selbst"]].map(m=>`<button class="${S.subs===m[0]?"on":""}" data-subs="${m[0]}">${m[1]}</button>`).join("")}</div>
+ ${({auto:'<p class="small muted">Wir schreiben den Raum dazu, z. B. „Pool“ oder „Wohnbereich“.</p>',aus:'<p class="small muted">Dein Video bleibt ganz ohne Text.</p>',spaeter:'<p class="small muted">Das Video kommt ohne Text. Danach tippst du auf „Video bearbeiten“ und schreibst ihn selbst dazu.</p>',eigen:'<p class="small muted">Schreib zu jeder Szene, was dort stehen soll. Leere Felder bleiben ohne Text.</p>'})[S.subs]}
+ ${S.subs==="eigen"?subFields(S.order):""}
+ <p class="stp"><b>3</b>Stil und Musik</p>
  ${S.adv?` <p class="muted" style="margin-top:4px">Welches Format?</p>
  <div class="toggle"><button class="${S.format==="hoch"?"on":""}" data-format="hoch">Hochformat · Reel</button><button class="${S.format==="quer"?"on":""}" data-format="quer">Querformat · Film</button></div>
  <p class="small muted">${S.format==="hoch"?"Für Instagram, TikTok und WhatsApp-Status.":"Kurze Vorschau für Website, Exposé und Inserat."}</p>
@@ -308,10 +312,6 @@ source:()=>{const ready=srcReady();return `<section class="screen"><h1 style="fo
  <div class="chips">${[["ruhig","Ruhig"],["modern","Modern"],["elegant","Elegant"],["ohne","Ohne Musik"],["eigen","Eigener Song"]].map(m=>`<button class="${S.music===m[0]?"on":""}" data-music="${m[0]}">${m[1]}</button>`).join("")}</div>
  ${S.music==="ohne"?'<p class="small muted">Gut für Trends: Den Sound fügst du dann direkt in Instagram hinzu.</p>':""}
  ${S.music==="eigen"?`<input type="url" id="songlink" placeholder="Link zum Song" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Link zum Song" value="${esc(S.songLink)}"><p class="small muted">Wichtig: Für Werbung brauchst du die Rechte am Song. Bekannte Hits darfst du meist nicht nutzen.</p>`:""}`:`<button class="card row" data-adv><span class="icon">⚙️</span><span class="fill"><span class="title">${S.format==="hoch"?"Hochformat":"Querformat"} · ${S.style==="copy"?"wie Lieblingsvideo":CUTS.find(c=>c[0]===S.cut)[3]} · ${({ruhig:"ruhige Musik",modern:"moderne Musik",elegant:"elegante Musik",ohne:"ohne Musik",eigen:"eigener Song"})[S.music]}</span><br><span class="sub muted">Passt meistens. Tippen zum Ändern.</span></span><span class="muted">›</span></button>`}
- <p class="muted" style="margin-top:4px">Willst du Text im Video?</p>
- <div class="chips">${[["auto","Ja, automatisch"],["eigen","Ja, eigener Text"],["aus","Nein"],["spaeter","Später selbst"]].map(m=>`<button class="${S.subs===m[0]?"on":""}" data-subs="${m[0]}">${m[1]}</button>`).join("")}</div>
- ${({auto:'<p class="small muted">Wir schreiben den Raum dazu, z. B. „Pool“ oder „Wohnbereich“.</p>',aus:'<p class="small muted">Dein Video bleibt ganz ohne Text.</p>',spaeter:'<p class="small muted">Das Video kommt ohne Text. Danach tippst du auf „Video bearbeiten“ und schreibst ihn selbst dazu.</p>',eigen:'<p class="small muted">Schreib zu jeder Szene, was dort stehen soll. Leere Felder bleiben ohne Text.</p>'})[S.subs]}
- ${S.subs==="eigen"?subFields(S.order):""}
  <button class="check" data-rights><span class="${S.rights?"accent":"muted"}">${S.rights?"☑":"☐"}</span><span>Ich darf diese Fotos für Werbung nutzen.</span></button>
  <div class="grow"></div><p class="small muted">Dauert etwa 5 bis 10 Minuten. Du bekommst eine Nachricht, wenn das Video fertig ist.</p>
  <button class="primary" id="gen" data-go="generating" ${ready?"":"disabled"}>Jetzt generieren</button></section>`},
@@ -321,8 +321,10 @@ generating:()=>`<section class="screen"><div class="grow"></div><h1 style="font-
 result:()=>`<section class="screen center"><h2>${S.format==="quer"?"Deine Film-Vorschau ist fertig":"Dein Reel ist fertig"}</h2>
  <div class="preview${S.format==="quer"?" quer":""}"><video data-reel="${S.aud==="makler"?"reel2":"reel3"}" muted playsinline autoplay loop></video><span>VORSCHAU</span></div>
  <p class="small muted">Demo: Das ist ein Beispiel, nicht aus deinen Fotos.</p>
- ${regenCard()}
- <button class="primary" data-go="offer">${S.plan?"Ohne Wasserzeichen herunterladen":"Ohne Wasserzeichen: Paket wählen"}</button><button class="link" data-go="edit">Video bearbeiten</button></section>`,
+ <button class="primary" data-go="offer">${S.plan?"Ohne Wasserzeichen herunterladen":"Ohne Wasserzeichen: Paket wählen"}</button>
+ <div class="two"><button class="outline" data-go="edit">Bearbeiten</button><button class="outline" data-regopen>${S.regOpen?"Fahrt-Auswahl schließen":"Fahrt neu machen"}</button></div>
+ ${S.regOpen?regenCard():""}
+ <p class="small muted">Beim Posten bitte „KI-generiert“ einschalten. Instagram und TikTok verlangen das bei echt wirkenden KI-Videos.</p></section>`,
 connect:()=>`<section class="screen"><div class="row">${backBtn(S.made?"examples":"service")}<h1 class="fill" style="font-size:28px">Konten verbinden</h1><span class="pill">Demo</span></div>
  <p class="muted">Wir lesen nur deine Zahlen. Ohne deine Erlaubnis posten wir nichts.</p>
  ${[["ig","📸","Instagram","Geht mit jedem Konto. Ein persönliches Konto stellen wir mit dir in 1 Minute kostenlos um."],["tt","🎵","TikTok","Aufrufe, Likes und Shares pro Video."],["yt","▶️","YouTube Shorts","Aufrufe pro Short."]].map(c=>`<div class="card row"><span class="icon">${c[1]}</span><div class="fill"><p class="title">${c[2]}</p><p class="sub muted">${c[3]}</p></div>${S.conn[c[0]]?`<button class="link" data-disc="${c[0]}" style="width:auto">✓ Verbunden</button>`:`<button class="outline" data-conn="${c[0]}" style="width:auto;padding:8px 14px">Verbinden</button>`}</div>`).join("")}
@@ -487,6 +489,7 @@ app.addEventListener("click",e=>{if(e.target.tagName==="VIDEO"){const v=e.target
  if(d.format){S.format=d.format;return keep()}
  if(d.music){S.music=d.music;return keep()}
  if(d.style){S.style=d.style;return keep()}
+ if("regopen" in d){S.regOpen=!S.regOpen;return keep()}
  if(d.cut){S.cut=d.cut;return keep()}
  if(d.subs){S.subs=d.subs;return keep()}
  if("adv" in d){S.adv=true;return keep()}
