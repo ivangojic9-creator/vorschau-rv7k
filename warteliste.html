@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Warteliste – Reels aus deinen Fotos</title>
+<meta name="description" content="Aus den Fotos deines Objekts wird ein Reel. Ohne Dreh. Trag dich auf die Warteliste ein.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><meta name="theme-color" content="#0e0e10">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0e0e10;--card:#1a1a1e;--line:rgba(255,255,255,.1);--muted:rgba(255,255,255,.62);--gold:#c9a96e;--ink:#1f1707}
+html,body{background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:980px;margin:0 auto;padding:22px 22px 40px;display:grid;gap:28px}
+header{display:flex;align-items:center;gap:10px;font-weight:600}
+header img{width:34px;height:34px;border-radius:9px}
+.hero{display:grid;gap:28px;align-items:center}
+h1{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{font-size:17px;line-height:1.45;color:var(--muted);margin-top:12px}
+ul{list-style:none;display:grid;gap:10px;margin-top:18px}
+li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.35}
+li svg{flex:0 0 20px;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.film{position:relative;aspect-ratio:9/16;width:min(100%,300px);margin:0 auto;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.film video{width:100%;height:100%;object-fit:cover;display:block}
+.film span{position:absolute;left:10px;top:10px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.55)}
+form{display:grid;gap:12px;margin-top:22px;padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+label{font-size:14px;color:var(--muted);display:grid;gap:6px}
+input[type=email],select{width:100%;padding:14px;border-radius:11px;border:1px solid var(--line);background:#111114;color:#fff;font:inherit;font-size:16px;outline:none}
+input[type=email]:focus,select:focus{border-color:var(--gold)}
+button{font:inherit;font-weight:600;font-size:16px;padding:15px;border:0;border-radius:12px;background:var(--gold);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.klein{font-size:13px;line-height:1.4;color:var(--muted)}
+#msg{font-size:14px;min-height:20px}
+#msg.err{color:#ff8a8a}#msg.ok{color:var(--gold)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+footer{border-top:1px solid var(--line);padding-top:16px;display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);font-size:13px}
+@media(min-width:760px){.hero{grid-template-columns:1.15fr .85fr}h1{font-size:46px}main{padding-top:36px}}
+</style>
+</head>
+<body>
+<main>
+ <header><img src="logo.png" alt=""><span>RE Visuals</span></header>
+ <section class="hero">
+  <div>
+   <h1>Aus deinen Fotos wird ein <em>Reel.</em> Ohne Dreh.</h1>
+   <p class="sub">Die App für Makler und Gastgeber startet Anfang 2027. Trag dich ein, dann bekommst du als Erste oder Erster Zugang.</p>
+   <ul>
+    <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Dein erstes Reel ist gratis.</li>
+    <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Fotos hochladen genügt. Kein Kameramann, kein Termin.</li>
+    <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Fertig für Instagram, TikTok und dein Inserat.</li>
+   </ul>
+   <form id="f" novalidate>
+    <label>Deine E-Mail-Adresse<input type="email" id="mail" name="email" autocomplete="email" inputmode="email" placeholder="name@beispiel.de" required aria-describedby="msg"></label>
+    <label>Ich bin<select id="rolle" name="rolle"><option value="makler">Makler</option><option value="gastgeber">Gastgeber (Ferienhaus, Chalet, Hotel)</option><option value="anderes">Etwas anderes</option></select></label>
+    <input class="hp" type="text" name="website" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button id="go" type="submit">Auf die Warteliste</button>
+    <p id="msg" aria-live="polite"></p>
+    <p class="klein">Wir schreiben dir nur zum Start der App. Abmelden kannst du dich jederzeit. Mehr dazu in der Datenschutzerklärung.</p>
+   </form>
+  </div>
+  <div class="film"><video src="reel2.mp4" poster="reel2.jpg" muted loop playsinline autoplay></video><span>Aus Fotos gemacht</span></div>
+ </section>
+ <footer><a href="#" id="imp">Impressum</a><a href="#" id="ds">Datenschutz</a></footer>
+</main>
+<script>
+// Hier die Adresse des Formular-Dienstes eintragen, sobald das Konto steht. Leer = Test-Version speichert lokal.
+const ZIEL="";
+const f=document.getElementById("f"),mail=document.getElementById("mail"),msg=document.getElementById("msg"),go=document.getElementById("go");
+const sag=(t,k)=>{msg.textContent=t;msg.className=k||""};
+mail.addEventListener("input",()=>sag(""));
+f.addEventListener("submit",e=>{e.preventDefault();
+ const m=mail.value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)||m.length>120){sag("Bitte gib eine gültige E-Mail-Adresse ein.","err");mail.focus();return}
+ if(document.getElementById("hp").value)return sag("Danke, du stehst auf der Liste.","ok");
+ go.disabled=true;sag("Einen Moment …");
+ const daten={email:m,rolle:document.getElementById("rolle").value};
+ fetch(ZIEL||"/api/warteliste",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(daten)})
+  .then(r=>{if(!r.ok)throw 0;f.querySelectorAll("label,button").forEach(x=>x.hidden=true);sag("Danke, du stehst auf der Liste. Wir melden uns zum Start.","ok")})
+  .catch(()=>{go.disabled=false;sag(ZIEL?"Das hat nicht geklappt. Bitte versuch es gleich noch einmal.":"Die Anmeldung wird in Kürze freigeschaltet.","err")})});
+const v=document.querySelector("video");v.muted=true;const p=v.play();p&&p.catch(()=>{});
+</script>
+</body>
+</html>
