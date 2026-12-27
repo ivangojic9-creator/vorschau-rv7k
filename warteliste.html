@@ -53,11 +53,10 @@ footer a{color:var(--muted);font-size:13px}
    </ul>
    <form id="f" novalidate>
     <label>Deine E-Mail-Adresse<input type="email" id="mail" name="email" autocomplete="email" inputmode="email" placeholder="name@beispiel.de" required aria-describedby="msg"></label>
-    <label>Ich bin<select id="rolle" name="rolle"><option value="makler">Makler</option><option value="gastgeber">Gastgeber (Ferienhaus, Chalet, Hotel)</option><option value="anderes">Etwas anderes</option></select></label>
     <input class="hp" type="text" name="website" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button id="go" type="submit">Auf die Warteliste</button>
     <p id="msg" aria-live="polite"></p>
-    <p class="klein">Wir schreiben dir nur zum Start der App. Abmelden kannst du dich jederzeit. Mehr dazu in der Datenschutzerklärung.</p>
+    <p class="klein">Du bekommst gleich eine E-Mail mit einem Bestätigungslink. Wir schreiben dir nur zum Start der App. Abmelden kannst du dich jederzeit.</p>
    </form>
   </div>
   <div class="film"><video src="reel2.mp4" poster="reel2.jpg" muted loop playsinline autoplay></video><span>Aus Fotos gemacht</span></div>
@@ -65,8 +64,8 @@ footer a{color:var(--muted);font-size:13px}
  <footer><a href="#" id="imp">Impressum</a><a href="#" id="ds">Datenschutz</a></footer>
 </main>
 <script>
-// Hier die Adresse des Formular-Dienstes eintragen, sobald das Konto steht. Leer = Test-Version speichert lokal.
-const ZIEL="";
+// Brevo-Formular "Warteliste" (Liste "Maklo Warteliste", mit Bestätigungs-Mail).
+const ZIEL="https://0c56fbb0.sibforms.com/serve/MUIFABS8hMKcpj0KRMvDEEusMG16jSAlb_IQdqk1kQkzg-J87-RGMTATXuf9hBuOI4pezQI_3hFDorNOwrNItny5RRK4cPJA2wQNbrk4q3Mwug0kF4pnHxFxyr3MjndpwVBBIZ8JPSobKXpYBIHF6S6S_npEuUZubWMZ3N1Qoy57R4mOUYakTU7JJn3TSpKoSFlrbkxijNkyuzlesw==";
 const f=document.getElementById("f"),mail=document.getElementById("mail"),msg=document.getElementById("msg"),go=document.getElementById("go");
 const sag=(t,k)=>{msg.textContent=t;msg.className=k||""};
 mail.addEventListener("input",()=>sag(""));
@@ -75,10 +74,10 @@ f.addEventListener("submit",e=>{e.preventDefault();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)||m.length>120){sag("Bitte gib eine gültige E-Mail-Adresse ein.","err");mail.focus();return}
  if(document.getElementById("hp").value)return sag("Danke, du stehst auf der Liste.","ok");
  go.disabled=true;sag("Einen Moment …");
- const daten={email:m,rolle:document.getElementById("rolle").value};
- fetch(ZIEL||"/api/warteliste",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(daten)})
-  .then(r=>{if(!r.ok)throw 0;f.querySelectorAll("label,button").forEach(x=>x.hidden=true);sag("Danke, du stehst auf der Liste. Wir melden uns zum Start.","ok")})
-  .catch(()=>{go.disabled=false;sag(ZIEL?"Das hat nicht geklappt. Bitte versuch es gleich noch einmal.":"Die Anmeldung wird in Kürze freigeschaltet.","err")})});
+ const d=new FormData();d.append("EMAIL",m);d.append("email_address_check","");d.append("locale","de");
+ fetch(ZIEL+"?isAjax=1",{method:"POST",body:d}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j||!j.success)throw 0;
+   f.querySelectorAll("label,button").forEach(x=>x.hidden=true);sag("Fast geschafft. Bitte bestätige deine Anmeldung über den Link in der E-Mail, die wir dir gerade geschickt haben.","ok")})
+  .catch(()=>{go.disabled=false;sag("Das hat nicht geklappt. Bitte versuch es gleich noch einmal.","err")})});
 const v=document.querySelector("video");v.muted=true;const p=v.play();p&&p.catch(()=>{});
 </script>
 </body>
